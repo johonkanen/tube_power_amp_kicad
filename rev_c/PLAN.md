@@ -142,5 +142,19 @@ These used to be hardware on rev B:
    - **HTR1:** the same pour on In1 and In2 in parallel, stacked under HTR2, with a finger to J103's HTR1 tab. Each pin 2 (front) has a 1.8 mm spur on both inner layers, through the middle of its pin circle and out between pins 5 and 6.
    - Narrowest section: about 4 mm behind pin 6. On B that is 1 oz outer, and 3.2 A needs about 1.5 mm for 10 K. On In1 + In2 it is 2 x 0.5 oz, about 10 K at 3.2 A. **Order 1 oz inner copper** for margin.
    - Pads connect solid; the heater pours have priority 10, above the GND pours.
-   - DRC: 0 clearance, 0 parity; all heater items connected. The order inside each channel and in the precision cluster gets tidied with the routing.
+   - DRC: 0 clearance, 0 parity; all heater items connected.
+
+   **Plate lanes and 450 V copper done 2026-11-26** (`plate_copper.py`, `hv450_copper.py`, both in `build.sh`; pictures `rev_c/docs/plate_B.png`, `hv_F.png`, `hv_In1.png`, `hv_In2.png`). Everything is drawn and locked.
+   - **Plate lanes, on B:**
+     - OT_A runs at y 158.5. OT_B runs at y 150, then 154.5 east of V2.
+     - The CL links and the centre-tap tie are drawn too.
+     - In1 / In2 have no pour within 4.2 mm of the lanes.
+   - **Layer use in the lane band:**
+     - In1 carries the long east-west 450 V runs, which cut no plane: V_ANODE at y 152, V_SCREEN at y 159 with its branches, and G2_3 / G2_4 at y 160.55.
+     - F carries only north-south crossings.
+     - In2 carries nothing.
+   - **DRV_A:** F along the front edge, then a C101 branch through In1 and a C102 column at x 384.8.
+   - **DRV_B:** In2 between J105's pin rows, then in front of the band, then up a column at x 444.6.
+   - **Placement for this:** columns kept free in the front band. The -80 V bulk is at x 387.8-399, op amp channels are 11 mm wide from x 399.4, and the precision cluster starts at x 445.8.
+   - **DRC:** 0 errors, 0 parity. All plate, clamp, heater and 450 V nets are connected; 250 unconnected (low voltage, not routed). The order inside each channel and in the precision cluster gets tidied with the routing.
 4. **DRC, renders, STATUS.**

@@ -8,3 +8,4 @@ B="$R/rev_c/kicad/tube_power_amp_revc.kicad_pcb"
 "$KIPY" "$L/make_pcb.py" "$B" 2>&1 | grep -v "memory leak" | tail -1
 "$KIPY" "$L/heater_copper.py" "$B" "$B" 2>&1 | grep -v "memory leak" | tail -1
 "$KIPY" "$L/plate_copper.py" "$B" "$B" 2>&1 | grep -v "memory leak" | tail -1
+"$KIPY" "$L/hv450_copper.py" "$B" "$B" 2>&1 | grep -v "memory leak" | tail -1
