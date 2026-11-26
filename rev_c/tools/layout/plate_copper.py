@@ -62,18 +62,19 @@ def stadium(a, b, r, n=12):
     return pts
 
 
-def void(board, pts, name):
+def void(board, pts, name, layers=(IN1, IN2), tracks=True, vias=True, fills=False):
+    """Rule area (DRC and the router read it): what is NOT allowed inside it on `layers`."""
     z = pcbnew.ZONE(board)
     z.SetIsRuleArea(True)
-    z.SetDoNotAllowTracks(False)
-    z.SetDoNotAllowVias(False)
+    z.SetDoNotAllowTracks(not tracks)
+    z.SetDoNotAllowVias(not vias)
     z.SetDoNotAllowPads(False)
     z.SetDoNotAllowFootprints(False)
-    z.SetDoNotAllowZoneFills(True)
+    z.SetDoNotAllowZoneFills(not fills)
     z.SetZoneName(name)
     ls = pcbnew.LSET()
-    ls.AddLayer(IN1)
-    ls.AddLayer(IN2)
+    for l in layers:
+        ls.AddLayer(l)
     z.SetLayerSet(ls)
     o = z.Outline()
     o.NewOutline()
@@ -89,7 +90,7 @@ def clear_old(board):
         if nm in NETS or (nm == "V_ANODE" and t.GetLayer() == B and t.IsLocked()):
             board.Remove(t)
     for z in list(board.Zones()):
-        if z.GetZoneName().startswith("plate void"):
+        if z.GetZoneName().startswith(("plate void", "plate via ban")):
             board.Remove(z)
 
 
@@ -132,16 +133,21 @@ def main():
     track(board, "V_ANODE", B, LANE_W, [va[0], va[1]], s)
     track(board, "V_ANODE", B, LANE_W, [ct[0], ct[1]], s)
     track(board, "V_ANODE", B, LANE_W, [mid, ((ct[0][0] + ct[1][0]) / 2, ct[0][1])], s)
-    # --- inner voids round the 1.25 kV copper
+    # --- rule areas round the 1.25 kV copper:
+    #   In1 / In2: no pour within 4.2 mm; In2 (0.21 mm of prepreg from B) also no track there;
+    #   every layer: no via within 6.3 mm of the lane (a via's B annulus) -> 0.75 + 6.3 + 0.45 = 7.5 mm.
     k = 0
     for key in ("OT_A", "OT_B", "CL"):
         for a, b, w in segs[key]:
             k += 1
-            void(board, stadium(a, b, w / 2 + VOID), f"plate void {k}")
+            void(board, stadium(a, b, w / 2 + VOID), f"plate void In1 {k}", layers=(IN1,))
+            void(board, stadium(a, b, w / 2 + VOID), f"plate void In2 {k}", layers=(IN2,), tracks=False)
+            void(board, stadium(a, b, w / 2 + 6.75), f"plate via ban {k}",
+                 layers=(pcbnew.F_Cu, IN1, IN2, B), vias=False, fills=True)
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     pcbnew.SaveBoard(out, board)
-    print(f"{out}: plate lanes OT_A / OT_B, CL links, CT tie on B (locked); {k} inner void areas")
+    print(f"{out}: plate lanes OT_A / OT_B, CL links, CT tie on B (locked); {k} x 3 rule areas (voids, In2 track ban, via ban)")
 
 
 if __name__ == "__main__":

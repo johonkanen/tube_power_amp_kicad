@@ -10,8 +10,9 @@ socket and 1.6 A after it. Pins: 2 = HTR1 at the front of each pin circle, 7 = H
   finger runs down to J103's HTR2 tab. The narrowest part is behind pin 6: about 4 mm of 1 oz outer copper,
   where 3.2 A needs about 1.5 mm for 10 K (IPC-2221).
 - HTR1: the same pour on In1 AND In2 (in parallel, stacked under HTR2: a tight pair), with a finger to J103's
-  HTR1 tab. Each pin 2 is reached by an inner spur on both layers, through the middle of its own pin circle
-  and out at the rear between pins 5 and 6. Narrowest part 4 mm of 2 x inner copper (2 x 0.5 oz = 1 oz,
+  HTR1 tab. Each pin 2 is reached by an inner spur through the middle of its own pin circle and out at the
+  rear between pins 5 and 6. Pin 2 to the centre is on In1 only (pin 2 is 5 mm behind the plate lanes, inside
+  their In2 keep-out); from the centre back the spur runs on In1 and In2, joined by a via at the centre. Narrowest part 4 mm of 2 x inner copper (2 x 0.5 oz = 1 oz,
   internal: about 4 mm for 3.2 A at 10 K); spurs 1.8 mm on two layers for 1.6 A. Order the board with 1 oz
   inner copper for margin.
 - Nothing heater-related goes in front of the sockets. Every front-band signal has to cross the plate
@@ -91,7 +92,7 @@ def track(board, net, layer, w, pts):
 
 
 def clear_old(board):
-    for t in list(board.GetTracks()):
+    for t in list(board.GetTracks()):                  # tracks and vias
         if t.GetNetname().rsplit("/", 1)[-1] in ("HTR1", "HTR2"):
             board.Remove(t)
     for z in list(board.Zones()):
@@ -123,8 +124,16 @@ def main():
         gap = ((p5[0] + p6[0]) / 2, (p5[1] + p6[1]) / 2)
         # leave the 5-6 gap angled away from pin 6 (straight back it would pass pin 6 at 0.245 mm)
         pts = [p2, (cx, cy), gap, (gap[0] + 1.2, REAR_Y0 + 3.0)]
-        for lay in (IN1, IN2):
-            track(board, "HTR1", lay, SPUR_W, pts)
+        track(board, "HTR1", IN1, SPUR_W, pts)
+        # In2 only from the pin-circle centre back: pin 2 is 5 mm behind the OT_A / OT_B lanes' In2 keep-out
+        # (In2 is 0.21 mm from B). A via at the centre joins the two layers.
+        track(board, "HTR1", IN2, SPUR_W, pts[1:])
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(kpt(cx, cy))
+        v.SetWidth(mm(1.2))
+        v.SetDrill(mm(0.6))
+        v.SetNet(net_of(board, "HTR1"))
+        board.Add(v)
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     pcbnew.SaveBoard(out, board)

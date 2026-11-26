@@ -23,11 +23,11 @@ Paths (chassis mm):
   (x 405 -> 404 -> R111) and R103 (x 340.7).
 - DRV_A (0.6 mm): J105 pin 2 -> F (exits to the front between pins 1 and 3, 2.55 mm each) -> clear of H4 ->
   y 129.5 along the front edge (1.4 mm from J104's centre-tap tab, 2.05 mm from the edge).
-  - C101 branch: F -> via (332, 129.5) -> In1 x 332.5 -> via (333, 151) -> F x 334 north -> C101 pad 1.
+  - C101 branch: F -> via (332, 129.5) -> In1 x 332.5 -> via (333, 150.5) -> F x 334 north -> C101 pad 1.
   - C102: F north at x 384.8 (2.7 mm from D104's GND pad) -> (401.5, 160) -> via (401.5, 163) -> In1 ->
     C102 pad 1. On F, R107's V_SCREEN pad would leave only 1.0 mm.
 - DRV_B (0.6 mm): J105 pin 4 -> In2 between J105's two pin rows -> x 297.1 south -> y 132.5. It jogs to
-  y 135.2 over J104's centre-tap tab and stays at y 132.5 past D104 (3.2 mm). At x 383.5 it turns north, then
+  y 135.2 over J104's centre-tap tab, then y 131.8 past J104's OT_B tab and D104 (In2 keep-out 4.95 mm). At x 383.5 it turns north, then
   runs at y 143.5 behind the front band: under the op amps the PowerPAD thermal vias go through every layer,
   and the OT_B lane's In2 limit starts at y 149.55. -> via (444.6, 146.5) -> F -> C104 pad 1 -> y 172.2 ->
   C103 pad 1.
@@ -102,12 +102,12 @@ def main():
     via(board, "DRV_A", (401.5, 163.0), 0.8, 0.4)
     track(board, "DRV_A", IN1, 0.6, [(401.5, 163.0), (401.5, 176.0), P("C102", "1")])
     via(board, "DRV_A", (332.0, YA), 0.8, 0.4)
-    track(board, "DRV_A", IN1, 0.6, [(332.0, YA), (332.5, 131.0), (333.0, 151.0)])
-    via(board, "DRV_A", (333.0, 151.0), 0.8, 0.4)
-    track(board, "DRV_A", F, 0.6, [(333.0, 151.0), (334.0, 152.0), (334.0, 176.0), P("C101", "1")])
+    track(board, "DRV_A", IN1, 0.6, [(332.0, YA), (332.5, 131.0), (333.0, 150.5)])
+    via(board, "DRV_A", (333.0, 150.5), 0.8, 0.4)          # via edge 7.6 mm from OT_A (via ban 7.5)
+    track(board, "DRV_A", F, 0.6, [(333.0, 150.5), (334.0, 151.5), (334.0, 176.0), P("C101", "1")])
     # ---- DRV_B
     track(board, "DRV_B", IN2, 0.6, [P("J105", "4"), (288.6, 143.75), (297.1, 143.75), (297.1, 132.5), (318.0, 132.5),
-                                      (330.0, 135.2), (345.0, 135.2), (352.0, 132.5), (383.5, 132.5), (383.5, 143.5),
+                                      (330.0, 135.2), (345.0, 135.2), (352.0, 131.8), (383.5, 131.8), (383.5, 143.5),
                                       (444.6, 143.5), (444.6, 146.5)])
     via(board, "DRV_B", (444.6, 146.5), 0.8, 0.4)
     track(board, "DRV_B", F, 0.6, [(444.6, 146.5), P("C104", "1"), (447.0, 172.2), (464.5, 172.2), P("C103", "1")])
