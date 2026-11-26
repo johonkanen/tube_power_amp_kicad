@@ -225,17 +225,18 @@ def ch(n):
 M80_X0, M80_X1 = 387.8, 399.0                 # pads >= 2.5 mm from DRV_A at x 384.8
 OPAMP_X0, OPAMP_W = 399.4, 11.0
 PREC_X0 = 445.8
+FRONT_Y1 = 146.5     # routing pass 2: the band reaches the via ban's edge (OT_B lane y 154.5 - 7.5 = 147.0)
 GROUPS = [
     ("m80 fuse", ["R201"], (463.0, 127.6, 478.4, 131.6), "F", 0, 0.3),       # near J201 (482.5, 140.7)
     ("m80 bulk", ["C201"], (M80_X0, 131.6, M80_X1, 142.3), "F", 0, 0.3),
     ("m80 small", ["D201", "C202"], (M80_X0, 127.6, M80_X1, 131.6), "F", 0, 0.3),   # DRV_A turns north at 384.8
-] + [(f"bias ch{n}", ch(n), (OPAMP_X0 + (n - 1) * OPAMP_W, 127.6, OPAMP_X0 + n * OPAMP_W, 142.3), "F", 0, 0.25)
+] + [(f"bias ch{n}", ch(n), (OPAMP_X0 + (n - 1) * OPAMP_W, 127.6, OPAMP_X0 + n * OPAMP_W, FRONT_Y1), "F", 0, 0.6)
      for n in range(1, 5)] + [
     ("precision, ADCs, ribbon parts",
      ["U202", "U201", "U301", "U302", "U303", "C302", "C303", "R314"]
      + ["C203", "C204", "C205", "C304", "C307", "C310", "C311", "C305", "C306", "C308", "C309", "C301"]
      + [f"R{i}" for i in range(301, 320) if i != 314],
-     (PREC_X0, 127.6, 478.4, 142.3), "F", 0, 0.25),
+     (PREC_X0, 127.6, 478.4, FRONT_Y1), "F", 0, 0.5),
 ]
 
 

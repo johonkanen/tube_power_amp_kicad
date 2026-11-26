@@ -57,8 +57,8 @@ def main():
     src, dst = sys.argv[1], sys.argv[2]
     b = pcbnew.LoadBoard(src)
     for z in list(b.Zones()):
-        if not z.GetIsRuleArea() and z.GetZoneName().startswith(NAMES):
-            b.Delete(z)
+        if (not z.GetIsRuleArea() and z.GetZoneName().startswith(NAMES)) or z.GetZoneName().startswith("HV pad fence"):
+            b.Delete(z)                          # (the router-only fences round the 1.25 kV pads go too)
     nets = {}
     for name, ni in b.GetNetsByName().items():
         nets.setdefault(str(name).rsplit("/", 1)[-1], ni)

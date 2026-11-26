@@ -90,7 +90,7 @@ def clear_old(board):
         if nm in NETS or (nm == "V_ANODE" and t.GetLayer() == B and t.IsLocked()):
             board.Remove(t)
     for z in list(board.Zones()):
-        if z.GetZoneName().startswith(("plate void", "plate via ban")):
+        if z.GetZoneName().startswith(("plate void", "plate via ban", "HV pad fence")):
             board.Remove(z)
 
 
@@ -144,6 +144,19 @@ def main():
             void(board, stadium(a, b, w / 2 + VOID), f"plate void In2 {k}", layers=(IN2,), tracks=False)
             void(board, stadium(a, b, w / 2 + 6.75), f"plate via ban {k}",
                  layers=(pcbnew.F_Cu, IN1, IN2, B), vias=False, fills=True)
+    # router-only fences: KRT does not hold 6.3 mm round the 1.25 kV PADS (clamps, J104 tabs, socket pin 3), so
+    # keep tracks out of a 6.3 mm + pad radius + 0.3 mm circle on F / B. pours.py removes them before the fill.
+    n = 0
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            if p.GetNetname().rsplit("/", 1)[-1] in NETS:
+                X, Y = 620.0 - pcbnew.ToMM(p.GetPosition().x), 250.0 - pcbnew.ToMM(p.GetPosition().y)
+                r = max(pcbnew.ToMM(p.GetSize().x), pcbnew.ToMM(p.GetSize().y)) / 2 + 6.6
+                if f.GetReference().startswith("V"):
+                    r = max(pcbnew.ToMM(p.GetSize().x), pcbnew.ToMM(p.GetSize().y)) / 2 + 2.3   # socket area: 2.0 mm rule
+                n += 1
+                void(board, [(X + r * math.cos(2 * math.pi * k / 32), Y + r * math.sin(2 * math.pi * k / 32)) for k in range(32)],
+                     f"HV pad fence {n}", layers=(pcbnew.F_Cu, B), tracks=False, fills=True)
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     pcbnew.SaveBoard(out, board)
