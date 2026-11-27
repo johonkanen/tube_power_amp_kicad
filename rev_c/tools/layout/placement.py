@@ -41,7 +41,7 @@ NETCLASSES = [
     ("Default", 0.15, 0.25, "rgba(0, 0, 0, 0.000)", 2147483647),
     ("HV1250", 6.3, 2.0, "rgba(220, 0, 0, 1.000)", 0),
     ("HV450", 2.5, 0.6, "rgba(230, 120, 0, 1.000)", 1),
-    ("BIAS80", 0.6, 0.25, "rgba(0, 120, 200, 1.000)", 3),
+    ("BIAS80", 0.25, 0.25, "rgba(0, 120, 200, 1.000)", 3),     # under solder mask: IPC-2221 B4 (as rev B)
     ("HTR", 0.25, 1.0, "rgba(140, 40, 180, 1.000)", 4),
     ("PWR", 0.15, 0.5, "rgba(0, 150, 0, 1.000)", 5),
 ]
@@ -94,8 +94,9 @@ DRU = """(version 1)
   (layer inner)
   (condition "A.NetClass == 'HV450' && B.NetClass != 'HV1250' && A.Net != B.Net")
   (constraint clearance (min 0.5mm)))
-# BIAS80: B2 0.6 mm outer (net class), 0.2 mm inside, 0.2 mm between pads of different nets only at the
-# parts' own pitch (the OPA462's 1.27 mm pins carry -80 V next to the inputs).
+# BIAS80 (<= 100 V): 0.25 mm on the outer layers (net class): tracks are under solder mask, IPC-2221B B4
+# (coated, 51-100 V: 0.13 mm), as rev B decided. 0.2 mm inside; 0.2 mm between pads of different nets only at
+# the parts' own pitch (the OPA462's 1.27 mm pins carry -80 V next to the inputs).
 (rule "BIAS80 inner"
   (layer inner)
   (condition "A.NetClass == 'BIAS80' && A.Net != B.Net")
@@ -214,8 +215,11 @@ P["TP107"] = (483.50, 178.50, 0, "F"); P["TP108"] = (483.50, 181.80, 0, "F")
 # D104 + 6.3 mm) to 478.4 (J501). All of it is >= 30 mm from every socket centre (dy >= 30 mm); every IC on
 # rev C is rated to 125 C.
 def ch(n):
+    """Channel n's parts: U, Rg (R+2), Rf (R+3), the input divider (R+0, R+1) and the output 1k (R+4); caps:
+    330n input (C+0), 1u output (C+1), 100n +15 V (C+2), 100n/100 V M80 (C+3)."""
     r, c = 202 + 5 * (n - 1), 206 + 4 * (n - 1)
-    return [f"U{202 + n}"] + [f"R{r + k}" for k in (3, 2, 1, 0, 4)] + [f"C{c + k}" for k in range(4)]
+    return dict(U=f"U{202 + n}", rear=[f"R{r + 3}", f"R{r + 2}", f"R{r}", f"R{r + 1}", f"C{c + 2}"],
+                front=[f"C{c}", f"R{r + 4}", f"C{c + 1}", f"C{c + 3}"])
 
 
 # Columns kept free for the 450 V drive lines (hv450_copper.py): DRV_A on F at x 384.8 (2.7 mm east of D104's GND pad),
@@ -226,17 +230,28 @@ M80_X0, M80_X1 = 387.8, 399.0                 # pads >= 2.5 mm from DRV_A at x 3
 OPAMP_X0, OPAMP_W = 399.4, 11.0
 PREC_X0 = 445.8
 FRONT_Y1 = 146.5     # routing pass 2: the band reaches the via ban's edge (OT_B lane y 154.5 - 7.5 = 147.0)
+# Pass 3 (net-aware sub-zones): each op amp channel in three rows (front: output RC and the M80 decoupling;
+# middle: the op amp; rear: Rf, Rg, the input divider, the +15 V decoupling); the precision cluster split by
+# function (DAC + reference front-west, ADC1 / ADC2 with their sense filters rear-west, ADC3 with the rail
+# dividers east); the ribbon-side parts (I2C series / pull-ups, soft tie) beside J502.
 GROUPS = [
     ("m80 fuse", ["R201"], (463.0, 127.6, 478.4, 131.6), "F", 0, 0.3),       # near J201 (482.5, 140.7)
     ("m80 bulk", ["C201"], (M80_X0, 131.6, M80_X1, 142.3), "F", 0, 0.3),
     ("m80 small", ["D201", "C202"], (M80_X0, 127.6, M80_X1, 131.6), "F", 0, 0.3),   # DRV_A turns north at 384.8
-] + [(f"bias ch{n}", ch(n), (OPAMP_X0 + (n - 1) * OPAMP_W, 127.6, OPAMP_X0 + n * OPAMP_W, FRONT_Y1), "F", 0, 0.6)
-     for n in range(1, 5)] + [
-    ("precision, ADCs, ribbon parts",
-     ["U202", "U201", "U301", "U302", "U303", "C302", "C303", "R314"]
-     + ["C203", "C204", "C205", "C304", "C307", "C310", "C311", "C305", "C306", "C308", "C309", "C301"]
-     + [f"R{i}" for i in range(301, 320) if i != 314],
-     (PREC_X0, 127.6, 478.4, FRONT_Y1), "F", 0, 0.5),
+]
+for n in range(1, 5):
+    x0, x1 = OPAMP_X0 + (n - 1) * OPAMP_W, OPAMP_X0 + n * OPAMP_W
+    c = ch(n)
+    GROUPS += [(f"ch{n} op amp", [c["U"]], (x0 + 1.5, 133.6, x1 - 1.5, 140.2), "F", 0, 0.3),
+               (f"ch{n} front", c["front"], (x0, 127.6, x1, 133.6), "F", 90, 0.5),
+               (f"ch{n} rear", c["rear"], (x0, 140.2, x1, FRONT_Y1), "F", 90, 0.4)]
+GROUPS += [
+    ("dac + ref", ["U202", "U201", "C205", "C203", "C204"], (PREC_X0, 127.6, 463.0, 136.0), "F", 0, 0.4),
+    ("adc1/2 + sense", ["U301", "U302", "C304", "C307"] + [f"R{i}" for i in range(306, 314)] + ["C305", "C306", "C308", "C309"],
+     (PREC_X0, 136.0, 466.0, FRONT_Y1), "F", 0, 0.4),
+    ("adc3 + dividers", ["U303", "C302", "C303", "C310", "R314", "R315", "C311", "R316", "R317", "R318", "R319"],
+     (463.0, 131.6, 478.4, FRONT_Y1), "F", 0, 0.4),
+    ("ribbon parts", ["R301", "R302", "R303", "R304", "R305", "C301"], (495.5, 139.4, 507.3, 147.0), "F", 0, 0.4),
 ]
 
 

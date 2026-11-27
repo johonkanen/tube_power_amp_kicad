@@ -32,7 +32,7 @@ step() {    # step NAME GROUPS [route.py options]
     kpy "$SK/lock_tracks.py" "$CUR" lock-all | tail -1
     if [ "$LAST" = "$1" ]; then echo "stopped after $1: $CUR"; exit 0; fi
 }
-step supply supply --power-nets '+5V' '+15V' 'M80*' '*/M80*' --power-nets-widths 0.4 0.4 0.5 0.5
+step supply supply --power-nets '+5V' '+15V' '*M80_IN' --power-nets-widths 0.4 0.4 0.5
 step sockets sockets --track-width 0.3
 step cathode cathode --power-nets 'K*' '*/K*' --power-nets-widths 0.6 0.6
 step kelvin kelvin --track-width 0.25
@@ -42,7 +42,7 @@ step i2c i2c
 N=$((N + 1)); P="$W/$(printf %02d "$N")_pour.kicad_pcb"
 "$KIPY" "$L/pours.py" "$CUR" "$P" 2>&1 | grep -v "memory leak" | tail -1; CUR="$P"; proj "$CUR"
 [ "$LAST" = "pour" ] && { echo "stopped after pour: $CUR"; exit 0; }
-step grounds grounds --power-nets 'GND' 'GNDD' --power-nets-widths 0.4 0.4 --layer-costs 1 1 1
+step grounds grounds --power-nets 'GND' 'GNDD' '*M80' --power-nets-widths 0.4 0.4 0.5 --layer-costs 1 1 1
 N=$((N + 1)); P="$W/$(printf %02d "$N")_refill.kicad_pcb"
 kpy "$SK/fill_zones.py" "$CUR" "$P" | tail -1; CUR="$P"; proj "$CUR"
 kpy "$SK/lock_tracks.py" "$CUR" unlock | tail -1

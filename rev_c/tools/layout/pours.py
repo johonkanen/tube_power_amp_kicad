@@ -21,7 +21,8 @@ import layout_frame as LF  # noqa: E402
 
 LAYERS = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
 DGND = [(478.0, 127.05), (519.09, 127.05), (519.09, 157.5), (505.0, 157.5), (505.0, 148.0), (478.0, 148.0)]
-M80_AREA = [(387.0, 127.05), (444.0, 127.05), (444.0, 142.9), (387.0, 142.9)]
+M80_AREA = [(387.0, 127.05), (479.0, 127.05), (479.0, 129.6), (444.0, 129.6), (444.0, 142.9), (387.0, 142.9)]
+# (routing pass 4: a finger along the front edge, under the precision cluster, to R201 and the -80 V divider R314)
 NAMES = ("GND pour", "GNDD pour", "M80 pour")
 
 

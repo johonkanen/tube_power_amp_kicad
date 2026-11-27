@@ -33,8 +33,9 @@
   (layer inner)
   (condition "A.NetClass == 'HV450' && B.NetClass != 'HV1250' && A.Net != B.Net")
   (constraint clearance (min 0.5mm)))
-# BIAS80: B2 0.6 mm outer (net class), 0.2 mm inside, 0.2 mm between pads of different nets only at the
-# parts' own pitch (the OPA462's 1.27 mm pins carry -80 V next to the inputs).
+# BIAS80 (<= 100 V): 0.25 mm on the outer layers (net class): tracks are under solder mask, IPC-2221B B4
+# (coated, 51-100 V: 0.13 mm), as rev B decided. 0.2 mm inside; 0.2 mm between pads of different nets only at
+# the parts' own pitch (the OPA462's 1.27 mm pins carry -80 V next to the inputs).
 (rule "BIAS80 inner"
   (layer inner)
   (condition "A.NetClass == 'BIAS80' && A.Net != B.Net")

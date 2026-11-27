@@ -171,6 +171,25 @@ def main():
             tracks.append(((cx, cy), q, STUB / 2, n))
             added += 1
             break
+    # OPA462: V- (pin 4) joins its PowerPAD (pad 9, the footprint's thermal vias reach the In2 M80 pour) by a
+    # short F stub, so M80 needs no routed track at the op amps.
+    m80 = netinfo["M80"]
+    stubs = 0
+    for f in b.GetFootprints():
+        if not f.GetValue().startswith("OPA462"):
+            continue
+        p4 = [p for p in f.Pads() if p.GetNumber() == "4"][0].GetPosition()
+        ep = [p for p in f.Pads() if p.GetNumber() == "9" and p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD][0].GetPosition()
+        s = pcbnew.PCB_TRACK(b)
+        s.SetStart(p4)
+        s.SetEnd(pcbnew.VECTOR2I(int(p4.x + (ep.x - p4.x) * 0.6), p4.y))
+        s.SetWidth(mm(0.5))
+        s.SetLayer(pcbnew.F_Cu)
+        s.SetNet(m80)
+        s.SetLocked(True)
+        b.Add(s)
+        stubs += 1
+    print(f"{stubs} OPA462 V- stubs to the PowerPAD")
     pcbnew.SaveBoard(dst, b)
     print(f"{dst}: {added} stitching vias for {len(gpads)} SMD ground pads")
 

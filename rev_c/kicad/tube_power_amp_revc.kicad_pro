@@ -284,7 +284,7 @@
         "via_drill": 0.4
       },
       {
-        "clearance": 0.6,
+        "clearance": 0.25,
         "name": "BIAS80",
         "pcb_color": "rgb(0, 120, 200)",
         "priority": 3,

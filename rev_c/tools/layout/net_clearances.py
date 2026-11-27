@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write build/revc/net_clearances.json for KiCadRoutingTools (--net-clearances): every net of a non-default
-class with the clearance the router keeps from it (the outer-layer values of the DRU: 6.3 / 2.5 / 0.6 / 0.25 mm).
+class with the clearance the router keeps from it (the outer-layer values of the DRU: 6.3 / 2.5 / 0.25 / 0.25 mm).
     python3 rev_c/tools/layout/net_clearances.py BOARD.kicad_pcb OUT.json"""
 import json
 import os
@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 CLASS_NETS = {}
 exec(re.search(r"CLASS_NETS = \{.*?\n\}", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "placement.py")).read(),
                re.S).group(0))
-VAL = {"HV1250": 6.3, "HV450": 2.5, "BIAS80": 0.6, "HTR": 0.25}
+VAL = {"HV1250": 6.3, "HV450": 2.5, "BIAS80": 0.25, "HTR": 0.25}   # BIAS80: B4 under solder mask (placement.py)
 txt = open(sys.argv[1]).read()
 names = set(re.findall(r'\(net \d+ "([^"]*)"\)', txt)) | set(re.findall(r'\(net "([^"]*)"\)', txt))
 out = {}

@@ -152,8 +152,8 @@ def main():
             if p.GetNetname().rsplit("/", 1)[-1] in NETS:
                 X, Y = 620.0 - pcbnew.ToMM(p.GetPosition().x), 250.0 - pcbnew.ToMM(p.GetPosition().y)
                 r = max(pcbnew.ToMM(p.GetSize().x), pcbnew.ToMM(p.GetSize().y)) / 2 + 6.6
-                if f.GetReference().startswith("V"):
-                    r = max(pcbnew.ToMM(p.GetSize().x), pcbnew.ToMM(p.GetSize().y)) / 2 + 2.3   # socket area: 2.0 mm rule
+                # (socket pin 3 too: a track that also leaves the socket's area needs the full 6.3 mm; the
+                #  socket's own GRID / G1 / G2 copper stays outside this circle)
                 n += 1
                 void(board, [(X + r * math.cos(2 * math.pi * k / 32), Y + r * math.sin(2 * math.pi * k / 32)) for k in range(32)],
                      f"HV pad fence {n}", layers=(pcbnew.F_Cu, B), tracks=False, fills=True)
