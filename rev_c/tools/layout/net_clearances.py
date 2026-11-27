@@ -11,7 +11,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 CLASS_NETS = {}
 exec(re.search(r"CLASS_NETS = \{.*?\n\}", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "placement.py")).read(),
                re.S).group(0))
-VAL = {"HV1250": 6.3, "HV450": 2.5, "BIAS80": 0.25, "HTR": 0.25}   # BIAS80: B4 under solder mask (placement.py)
+VAL = {"HV1250": 6.45, "HV450": 2.5, "BIAS80": 0.25, "HTR": 0.25}   # BIAS80: B4 under solder mask (placement.py)
+# HV1250: the DRU says 6.3 mm; the router gets 6.45 because KRT came 0.08 mm short of 6.3 next to the OT_B lane's
+# 45-degree segment (front-band pass 5). Router margin only; the DRC rule is unchanged.
 txt = open(sys.argv[1]).read()
 names = set(re.findall(r'\(net \d+ "([^"]*)"\)', txt)) | set(re.findall(r'\(net "([^"]*)"\)', txt))
 out = {}

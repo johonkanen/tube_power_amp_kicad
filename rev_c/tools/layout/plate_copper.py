@@ -157,6 +157,12 @@ def main():
                 n += 1
                 void(board, [(X + r * math.cos(2 * math.pi * k / 32), Y + r * math.sin(2 * math.pi * k / 32)) for k in range(32)],
                      f"HV pad fence {n}", layers=(pcbnew.F_Cu, B), tracks=False, fills=True)
+    # and along the lanes on B (front-band pass 5: KRT put K2 6.22 mm from OT_B's 45-degree segment): 6.55 mm from
+    # the lane edge (the 12-step stadium's chords cut up to 0.06 mm), router-only like the pad fences.
+    for key in ("OT_A", "OT_B", "CL"):
+        for a, b, w in segs[key]:
+            n += 1
+            void(board, stadium(a, b, w / 2 + 6.55), f"HV pad fence lane {n}", layers=(B,), tracks=False, fills=True)
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     pcbnew.SaveBoard(out, board)

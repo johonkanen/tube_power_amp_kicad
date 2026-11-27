@@ -150,7 +150,7 @@ def main():
             if not ok:
                 continue
             pt = pcbnew.VECTOR2I(mm(q[0]), mm(q[1]))
-            if any(z.Outline().Contains(pt) for z in keep):
+            if any(z.Outline().Collide(pt, mm(VIA / 2 + 0.05)) for z in keep):   # the whole via, not its centre
                 continue
             v = pcbnew.PCB_VIA(b)
             v.SetPosition(pt)

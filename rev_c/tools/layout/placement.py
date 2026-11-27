@@ -235,7 +235,6 @@ FRONT_Y1 = 146.5     # routing pass 2: the band reaches the via ban's edge (OT_B
 # function (DAC + reference front-west, ADC1 / ADC2 with their sense filters rear-west, ADC3 with the rail
 # dividers east); the ribbon-side parts (I2C series / pull-ups, soft tie) beside J502.
 GROUPS = [
-    ("m80 fuse", ["R201"], (463.0, 127.6, 478.4, 131.6), "F", 0, 0.3),       # near J201 (482.5, 140.7)
     ("m80 bulk", ["C201"], (M80_X0, 131.6, M80_X1, 142.3), "F", 0, 0.3),
     ("m80 small", ["D201", "C202"], (M80_X0, 127.6, M80_X1, 131.6), "F", 0, 0.3),   # DRV_A turns north at 384.8
 ]
@@ -284,12 +283,56 @@ for _n in range(1, 5):
         P[_ref] = (round(CH_X[_n - 1] + _dx, 3), _y, _rot, "F")
 CH4_C15 = (6.7, 141.0, 270)       # channel 4: pad 1 (+15V) rear, touching the +15V row
 P["C220"] = (round(CH_X[3] + CH4_C15[0], 3), CH4_C15[1], CH4_C15[2], "F")
+# Precision cluster, pass 5 (by signal flow). x 445.8-450 stays free: the corridor where the channel rows, the B
+# runs (K1 / K2 / KELV1 / KELV2 in, BIAS3 / BIAS4 out) and the F crossings north of DRV_B's via meet.
+# - Front strip (y 127.6-135): DAC U202 (its DAC pins reach the B staircase), reference U201 east of it with C204 /
+#   C205 between them, then R201 (packed east of U201) and the rail-monitor parts.
+# - Rear row: ADC1 U301 and ADC2 U302 at rotation 90 (analog pins west, I2C / +5V rear-east, GND front-east), each
+#   with its two sense filters as a block on its west side (ADC_BLOCK, drawn by channel_copper.py): front pair
+#   (pins 5 N / 4 P) and rear pair (pins 6 P / 7 N), each a cap across the pair at the pins and the two 1k further
+#   west, their K / KELV pads facing the corridor. Pairs 1 / 2 (K1, K2 from the west) on ADC1; 3 (K3) / 4 (K4 from
+#   the north) on ADC2.
+# - Rail monitor ADC3 U303 east, with its dividers and the bulk caps packed round it.
+ADC_Y = 140.9
+ADC_X = {"U301": 456.6, "U302": 467.0}
+# role: (dx, dy, rotation) from the ADC centre; F = front pair, R = rear pair; P / N = the K and KELV side.
+ADC_BLOCK = {"CF": (-2.65, -4.125, 90), "RPF": (-5.0, -4.95, 180), "RNF": (-5.0, -3.3, 180),
+             "CR": (-2.65, 4.125, 90), "RPR": (-5.0, 3.3, 180), "RNR": (-5.0, 4.95, 180)}
+ADC_PARTS = {"U301": {"CF": "C305", "RPF": "R306", "RNF": "R307", "CR": "C306", "RPR": "R308", "RNR": "R309"},
+             "U302": {"CF": "C308", "RPF": "R310", "RNF": "R311", "CR": "C309", "RPR": "R312", "RNR": "R313"}}
+for _u, _x in ADC_X.items():
+    P[_u] = (_x, ADC_Y, 90, "F")
+    for _role, _ref in ADC_PARTS[_u].items():
+        _dx, _dy, _rot = ADC_BLOCK[_role]
+        P[_ref] = (round(_x + _dx, 3), round(ADC_Y + _dy, 3), _rot, "F")
+P["U202"] = (450.0, 131.0, 0, "F")       # DAC: DAC2 / DAC4 west, DAC1 / DAC3 east, VREF east-front
+P["U201"] = (459.4, 131.0, 0, "F")       # reference: VREF (pin 6) west, toward U202's VREF pin
+P["C204"] = (454.78, 129.25, 90, "F")    # VREF decoupling between U202's VREF pin and U201's output
+P["C205"] = (454.78, 132.45, 270, "F")   # U202 +5V, beside pins 2 / 3
+P["R201"] = (477.2, 129.49, 0, "F")      # fusible -80 V feed: pad 1 (M80_IN) east toward J201; J501's shroud from x 478.5
+# Rail monitor ADC3 (U303, rotation 90: front pins 5 MON_P15, 4 MON_M80, 3 GND, 1 SCL; rear 6 VREF, 7 MON_P5,
+# 8 +5V, 9 SDA, 10 SCL) and its parts, explicit so channel_copper.py can draw every pin's escape (the router
+# boxed its 0.5 mm-pitch pins in): MON_P15 / MON_M80 dividers in front, MON_P5 divider and VREF's 10k behind-west,
+# its digital pins to the B rows like the ADCs'. The +5V decoupling caps sit on the scripted +5V vias.
+MON = {
+    "U303": (474.3, 140.4, 90),
+    "R314": (476.0, 132.6, 0),        # M80 -> MON_M80 (536k 1206): pad 1 (M80) east, a via to the In2 M80 finger
+    "C302": (471.25, 132.6, 180),     # +15V bulk: pad 1 (+15V) west, at the end of the +15V row
+    "R316": (469.7, 135.6, 90),       # +15V (front) -> MON_P15 (rear)
+    "R317": (471.3, 135.6, 270),      # MON_P15 (rear) -> GND
+    "C311": (475.4, 135.35, 90),      # MON_M80 (front) / GND (rear, with U303's pin 3)
+    "R315": (469.65, 141.9, 90),      # MON_M80 (front) -> VREF2V5 (rear)
+    "R319": (470.925, 144.3, 0),      # MON_P5 (east) -> GND
+    "R318": (470.925, 145.95, 180),   # +5V (west, via to the B +5V row) -> MON_P5 (east)
+    "C310": (477.55, 145.2, 270),     # U303 +5V (rear) / GND
+    "C304": (458.6, 147.1, 180),      # U301 +5V (west, on its +5V via) / GND
+    "C303": (454.2, 147.85, 0),       # +5V bulk (east, on U301's +5V via) / GND
+    "C307": (467.8, 147.2, 180),      # U302 +5V (west, on its +5V via) / GND
+}
+for _ref, (_x, _y, _rot) in MON.items():
+    P[_ref] = (_x, _y, _rot, "F")
 GROUPS += [
-    ("dac + ref", ["U202", "U201", "C205", "C203", "C204"], (PREC_X0, 127.6, 463.0, 136.0), "F", 0, 0.4),
-    ("adc1/2 + sense", ["U301", "U302", "C304", "C307"] + [f"R{i}" for i in range(306, 314)] + ["C305", "C306", "C308", "C309"],
-     (PREC_X0, 136.0, 466.0, FRONT_Y1), "F", 0, 0.4),
-    ("adc3 + dividers", ["U303", "C302", "C303", "C310", "R314", "R315", "C311", "R316", "R317", "R318", "R319"],
-     (463.0, 131.6, 478.4, FRONT_Y1), "F", 0, 0.4),
+    ("ref in", ["C203"], (463.6, 131.4, 468.0, 135.1), "F", 0, 0.3),
     ("ribbon parts", ["R301", "R302", "R303", "R304", "R305", "C301"], (495.5, 139.4, 507.3, 147.0), "F", 0, 0.4),
 ]
 

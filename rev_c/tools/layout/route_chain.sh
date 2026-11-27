@@ -35,7 +35,7 @@ step() {    # step NAME GROUPS [route.py options]
 step supply supply --power-nets '+5V' '+15V' '*M80_IN' --power-nets-widths 0.4 0.4 0.5
 step sockets sockets --track-width 0.3
 step cathode cathode --power-nets 'K*' '*/K*' --power-nets-widths 0.6 0.6
-step kelvin kelvin --track-width 0.25
+step kelvin kelvin,cathode --track-width 0.25        # (with the K nets: their sense runs left open at 0.6 mm)
 step bias bias
 step ref ref
 step i2c i2c
