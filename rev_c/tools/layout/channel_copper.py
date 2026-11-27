@@ -190,6 +190,10 @@ def kelvin(board):
     via(board, "KELV2", (379.5, 140.5))
     via(board, "KELV2", (449.6, 140.5))
     T("KELV2", F, [(449.6, 140.5), (449.6, 145.5), (449.95, 145.85), (450.78, 145.85)])
+    # and its F leg from the gate via 45 degrees north-west across the lane band to N102 (V2's Kelvin tie) pad 2:
+    # the router found this path in one run and missed it in the next (it is not deterministic)
+    T("KELV2", F, [(379.5, 140.5), (356.25, 163.75), (355.2, 164.2), (351.5, 167.9), (351.5, 169.1), (349.7, 170.9),
+                   (349.5, 170.9)])           # (bent round V2 pin 1)
     T("KELV4", F, [(477.6, 170.5), (477.6, 178.6), (479.15, 180.15), (482.6, 180.15), (483.5, 181.05), (483.5, 181.8)])
     T("KELV4", F, [(461.18, 145.85), (461.18, 147.3), (471.1, 157.2), (471.1, 166.0), (474.6, 169.5), (474.6, 179.6),
                    (475.15, 180.15), (479.15, 180.15)])
