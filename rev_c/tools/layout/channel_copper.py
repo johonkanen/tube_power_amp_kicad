@@ -26,12 +26,15 @@ Buses:
 - VREF2V5 row: F, y 143.25, a stub to each Rg's pad 2, to x 445.2, south to y 134.85, east to x 455.5. Both rows
   stay below y 143.5 near x 444.6: DRV_B's F / B via (0.8 mm) at (444.6, 146.5) keeps 2.5 mm.
 - +5V row: In2, y 142.3 (the rear fringe of the M80 pour; DRV_B runs on In2 at y 143.5, 0.5 mm inner rule),
-  east past x 444.6 and down to a via at (446.3, 138.6) in the corridor.
+  east past x 444.6 and under the corridor into ADC1's +5V via (on the B +5V row behind the ADCs).
 - DAC1..4: B along the front edge (y 127.75 + 0.5 (n - 1), DAC1 frontmost), a staircase: each lane turns north
   at its channel into Rin's via (y 130.0); at the east end each lane runs on to its fan-out via at U202.
 - BIAS: from each channel's via, B lanes in front of the op amps (their B PowerPAD starts at y 133.75): y 132.4
   for BIAS1 / BIAS4, 132.9 for BIAS2 / BIAS3 (the later one passes behind the earlier one's via). BIAS1 / BIAS2
-  run west to x 388 (the router takes them north past DRV_A), BIAS3 / BIAS4 east under U202 to the corridor,
+  run west, then 45 degrees (BIAS2 outside BIAS1) under DRV_A's F column to their own vias at the west gate
+  (x 380.6 / 381.6, y 139.8: 2.6 mm from DRV_A, in front of the via ban), where the router takes them north on F
+  (it had routed BIAS1 through BIAS2's lane end, then boxed BIAS2 in); F columns from the vias north beside
+  DRV_A to y 156.5; BIAS3 / BIAS4 east under U202 to the corridor,
   north on B to a via and on F north (x 447.8 / 448.7, clear of DRV_B's via) to y 147.5, crossing the router's
   B runs behind the op amps (K1 / K2 into ADC1) and passing east of the F rows' corridor legs.
 The B band y 139.4-143.45 behind the op amps is left free of vias for the router's east-west runs (K1 / K2 /
@@ -63,10 +66,9 @@ F, B, IN1, IN2 = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu
 VIA, DRILL = 0.6, 0.3
 Y15, YREF, Y5, X_END = 142.45, 143.25, 142.3, 445.0
 DAC_Y0, DAC_VIA_Y, DAC_X_END = 127.75, 130.0, 445.2
-V5_END = (446.3, 138.6)
 X15_LEG, XREF_LEG, Y15_LOW, YREF_LOW, X15_END, XREF_END = 444.6, 445.2, 134.35, 134.85, 469.275, 455.5
 BIAS_LANE = {1: 132.4, 4: 132.4, 2: 132.9, 3: 132.9}
-BIAS_WEST_END = 388.0
+BIAS_WEST = {1: ((388.0, 132.4), (380.6, 139.8)), 2: ((388.5, 132.9), (381.6, 139.8))}   # lane end, gate via
 BIAS_UP = {3: (447.8, 139.3), 4: (448.7, 139.3)}      # B -> F via; F north to y 147.5
 
 
@@ -157,6 +159,42 @@ def adc_digital(board, u):
         via(board, net, p(*v))
 
 
+def kelvin(board):
+    """K3 / KELV3 from V3's test pads (TP105 / TP106) to ADC2's front filter (R310 / R311), and KELV4's net tie.
+
+    The router left them open: K3 / KELV3 must cross the channels' F rows and DRV_B's line (x 444.6, only south of
+    y 143.5 on F / B) and enter R310 / R311 from the corridor between ADC1 and ADC2. Path: F south from the test pads
+    (K3 west of TP106) to vias just in front of the via ban (y 146.55 / 145.8), B east behind the channels (y 146.55 /
+    146.0, clear of the C15 GND vias at y 145.3), 45 degrees down past DRV_B's via (3.2 mm from it) to y 143.2 /
+    142.7, east under ADC1, south in the corridor (x 459.9 / 459.2) to vias and F into the 1k's K / KELV pads.
+    KELV4: N104 (the Kelvin tie at R116, V4's shunt) pad 2 south past R116's pads and between TP107 / TP108 into
+    TP108, and from R313 north, 45 degrees across the lane band to x 471.1 (C104's GRID4 pad 2.7 mm west), north,
+    45 degrees past H1's keep-out to x 474.6 (2.7 mm east of R115's G2_4 pad, 450 V), north and east into that
+    link (the router left N104 open, then R313).
+    """
+    T = lambda net, layer, pts, w=0.25: track(board, net, layer, w, pts)  # noqa: E731
+    T("K3", F, [(418.6, 160.8), (417.2, 159.4), (417.2, 146.55)])
+    via(board, "K3", (417.2, 146.55))
+    T("K3", B, [(417.2, 146.55), (440.0, 146.55), (443.35, 143.2), (459.9, 143.2), (459.9, 135.95)])
+    via(board, "K3", (459.9, 135.95))
+    T("K3", F, [(459.9, 135.95), (461.18, 135.95)])
+    T("KELV3", F, [(418.6, 157.3), (418.6, 145.8)])
+    via(board, "KELV3", (418.6, 145.8))
+    T("KELV3", B, [(418.6, 145.8), (418.8, 146.0), (439.6, 146.0), (442.9, 142.7), (459.2, 142.7), (459.2, 137.6)])
+    via(board, "KELV3", (459.2, 137.6))
+    T("KELV3", F, [(459.2, 137.6), (461.18, 137.6)])
+    # KELV2 (V2's Kelvin sense) pairs with K2's B trunk: its own via at the west gate, a B lane behind the op amps
+    # at y 140.5 (between the channels' rear vias, top 139.05, and the K trunk), up at x 449.6 just west of the
+    # ADC1 block and on F into R309's KELV pad. The router joins V2's set to the gate via (it left KELV2 open).
+    T("KELV2", B, [(379.5, 140.5), (449.6, 140.5)])
+    via(board, "KELV2", (379.5, 140.5))
+    via(board, "KELV2", (449.6, 140.5))
+    T("KELV2", F, [(449.6, 140.5), (449.6, 145.5), (449.95, 145.85), (450.78, 145.85)])
+    T("KELV4", F, [(477.6, 170.5), (477.6, 178.6), (479.15, 180.15), (482.6, 180.15), (483.5, 181.05), (483.5, 181.8)])
+    T("KELV4", F, [(461.18, 145.85), (461.18, 147.3), (471.1, 157.2), (471.1, 166.0), (474.6, 169.5), (474.6, 179.6),
+                   (475.15, 180.15), (479.15, 180.15)])
+
+
 def mon(board):
     """U303 and its parts (placement.py MON): every pin's escape, the decoupling caps' +5V stubs."""
     X, Y, _ = PL.MON["U303"]
@@ -222,8 +260,8 @@ def main():
     track(board, "+15V", F, 0.3, [(x1, Y15), (X15_LEG, Y15), (X15_LEG, Y15_LOW), (X15_END, Y15_LOW),
                                   (X15_END + 0.5, Y15_LOW - 0.5), (X15_END + 0.5, 132.6)])
     track(board, "VREF2V5", F, 0.25, [(x1 + 4.5, YREF), (XREF_LEG, YREF), (XREF_LEG, YREF_LOW), (XREF_END, YREF_LOW)])
-    track(board, "+5V", IN2, 0.3, [(x1 - 1.75, Y5), (V5_END[0], Y5), V5_END])
-    via(board, "+5V", V5_END)
+    xa5 = round(PL.ADC_X["U301"] + 0.2, 3)                       # ADC1's +5V via on the B +5V row
+    track(board, "+5V", IN2, 0.3, [(x1 - 1.75, Y5), (xa5 - 1.8, Y5), (xa5, Y5 + 1.8), (xa5, ROW_5V)])
     for n in range(1, 5):
         y = DAC_Y0 + 0.5 * (n - 1)
         xv = round(PL.CH_X[n - 1] + 0.55, 3)
@@ -234,7 +272,10 @@ def main():
     for n in range(1, 5):
         xv, yl = round(PL.CH_X[n - 1] - 3.4, 3), BIAS_LANE[n]
         if n <= 2:
-            track(board, f"BIAS{n}", B, 0.25, [(xv, 130.75), (xv, yl), (BIAS_WEST_END, yl)])
+            (xe, ye), v = BIAS_WEST[n]
+            track(board, f"BIAS{n}", B, 0.25, [(xv, 130.75), (xv, yl), (xe, ye), v])
+            via(board, f"BIAS{n}", v)
+            track(board, f"BIAS{n}", F, 0.25, [v, (v[0], 156.5)])      # north along DRV_A (2.6 mm), router on
         else:
             xu, yu = BIAS_UP[n]
             track(board, f"BIAS{n}", B, 0.25, [(xv, 130.75), (xv, yl), (xu, yl), (xu, yu)])
@@ -247,6 +288,7 @@ def main():
     for net, y, dx in (("I2C_SCL_A", ROW_SCL, 2.1), ("I2C_SDA_A", ROW_SDA, 1.1), ("+5V", ROW_5V, 0.2)):
         track(board, net, B, 0.25, [(round(x0 + dx, 3), y), (round(xm + dx, 3), y)])
     mon(board)
+    kelvin(board)
     pcbnew.SaveBoard(out, board)
     print(f"{out}: 4 op amp channels, +15V / VREF2V5 rows (F), +5V row (In2), DAC1-4 staircase and BIAS exits (B), "
           "ADC sense-filter blocks; locked")

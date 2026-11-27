@@ -58,7 +58,7 @@ def main():
     src, dst = sys.argv[1], sys.argv[2]
     b = pcbnew.LoadBoard(src)
     for z in list(b.Zones()):
-        if (not z.GetIsRuleArea() and z.GetZoneName().startswith(NAMES)) or z.GetZoneName().startswith("HV pad fence"):
+        if (not z.GetIsRuleArea() and z.GetZoneName().startswith(NAMES)) or z.GetZoneName().startswith(("HV pad fence", "heater fence")):
             b.Delete(z)                          # (the router-only fences round the 1.25 kV pads go too)
     nets = {}
     for name, ni in b.GetNetsByName().items():
@@ -69,6 +69,13 @@ def main():
         zone(b, nets["GND"], layer, whole, 0, "GND pour")
         zone(b, nets["GNDD"], layer, DGND, 1, "GNDD pour")
     zone(b, nets["M80"], pcbnew.In2_Cu, M80_AREA, 2, "M80 pour")
+    # The connectors' GNDD pins (J201 tab, J501 / J502 headers) connect solid: tracks beside them left one thermal
+    # spoke on F (DRC starved_thermal, a different pin each run), and a pin in the small GNDD pour needs no relief.
+    for f in b.GetFootprints():
+        if f.GetReference() in ("J201", "J501", "J502"):
+            for p in f.Pads():
+                if p.GetNetname().rsplit("/", 1)[-1] == "GNDD":
+                    p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     zones = b.Zones()
     pcbnew.ZONE_FILLER(b).Fill(zones)
     pcbnew.SaveBoard(dst, b)

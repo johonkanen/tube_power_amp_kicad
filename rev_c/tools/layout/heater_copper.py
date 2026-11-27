@@ -79,6 +79,28 @@ def zone(board, net, layer, pts, prio, name):
     return z
 
 
+def fence(board, pts, layers, name, vias):
+    """Router-only rule area: no tracks on `layers`, vias only if `vias`; fills and pads allowed."""
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetDoNotAllowTracks(True)
+    z.SetDoNotAllowVias(not vias)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowFootprints(False)
+    z.SetDoNotAllowZoneFills(False)
+    z.SetZoneName(name)
+    ls = pcbnew.LSET()
+    for l in layers:
+        ls.AddLayer(l)
+    z.SetLayerSet(ls)
+    o = z.Outline()
+    o.NewOutline()
+    for X, Y in pts:
+        p = kpt(X, Y)
+        o.Append(p.x, p.y)
+    board.Add(z)
+
+
 def track(board, net, layer, w, pts):
     n = net_of(board, net)
     for a, b in zip(pts, pts[1:]):
@@ -116,6 +138,14 @@ def main():
     zone(board, "HTR2", B, with_finger(394.5, 7.0), 10, "HTR2 rear B")          # both legs (392.0 / 397.0)
     for lay, nm in ((IN1, "In1"), (IN2, "In2")):
         zone(board, "HTR1", lay, with_finger(383.0, 7.0), 10, f"HTR1 rear {nm}")  # both legs (380.5 / 385.5)
+    # Router-only fences (front-band pass 5; pours.py removes them before the final fill): the
+    # router ran K2 along the HTR2 finger's junction with the rear band on B and split the pour (J103 cut off from
+    # the sockets), and a B run across the band left V4 on a 1.5 mm neck. No other-net track on B over the HTR2
+    # pour; no via at either finger's junction on any layer (In2's HTR1 pour keeps the router's grid tracks, as before).
+    fence(board, with_finger(394.5, 7.0), (B,), "heater fence HTR2 B", vias=True)
+    for cx, lays in ((394.5, (B,)), (383.0, (IN1, IN2))):
+        fence(board, [(cx - 5.0, REAR_Y0 - 2.5), (cx + 5.0, REAR_Y0 - 2.5), (cx + 5.0, REAR_Y0 + 3.5),
+                      (cx - 5.0, REAR_Y0 + 3.5)], lays, f"heater fence junction {cx}", vias=False)
     # HTR1 spurs: pin 2 -> pin-circle centre -> between pins 5 and 6 -> into the rear pour, on In1 and In2
     for v, (cx, cy) in LF.SOCKETS.items():
         p2 = pad_xy(board, v, "2")
@@ -135,7 +165,8 @@ def main():
         v.SetNet(net_of(board, "HTR1"))
         board.Add(v)
     filler = pcbnew.ZONE_FILLER(board)
-    filler.Fill(board.Zones())
+    zones = board.Zones()                              # (a temporary zone list crashes KiCad 10)
+    filler.Fill(zones)
     pcbnew.SaveBoard(out, board)
     print(f"{out}: heater pours (B HTR2, In1 / In2 HTR1) and 4 HTR1 spurs; J103 HTR1 {h1}, HTR2 {h2}")
 

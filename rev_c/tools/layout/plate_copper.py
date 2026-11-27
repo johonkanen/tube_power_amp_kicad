@@ -164,7 +164,8 @@ def main():
             n += 1
             void(board, stadium(a, b, w / 2 + 6.55), f"HV pad fence lane {n}", layers=(B,), tracks=False, fills=True)
     filler = pcbnew.ZONE_FILLER(board)
-    filler.Fill(board.Zones())
+    zones = board.Zones()                              # (a temporary zone list crashes KiCad 10)
+    filler.Fill(zones)
     pcbnew.SaveBoard(out, board)
     print(f"{out}: plate lanes OT_A / OT_B, CL links, CT tie on B (locked); {k} x 3 rule areas (voids, In2 track ban, via ban)")
 
