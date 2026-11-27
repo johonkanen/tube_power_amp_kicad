@@ -239,12 +239,51 @@ GROUPS = [
     ("m80 bulk", ["C201"], (M80_X0, 131.6, M80_X1, 142.3), "F", 0, 0.3),
     ("m80 small", ["D201", "C202"], (M80_X0, 127.6, M80_X1, 131.6), "F", 0, 0.3),   # DRV_A turns north at 384.8
 ]
-for n in range(1, 5):
-    x0, x1 = OPAMP_X0 + (n - 1) * OPAMP_W, OPAMP_X0 + n * OPAMP_W
-    c = ch(n)
-    GROUPS += [(f"ch{n} op amp", [c["U"]], (x0 + 1.5, 133.6, x1 - 1.5, 140.2), "F", 0, 0.3),
-               (f"ch{n} front", c["front"], (x0, 127.6, x1, 133.6), "F", 90, 0.5),
-               (f"ch{n} rear", c["rear"], (x0, 140.2, x1, FRONT_Y1), "F", 90, 0.4)]
+# Front-band pass 5: each op amp channel is an explicit template (CH_TEMPLATE), copied four times at CH_X[n];
+# channel_copper.py draws its copper from the same numbers. Op amp at rotation 0: pins 1-4 (GND, FB, IN, M80,
+# rear to front) face east, pins 5-8 (NC, OA, +15V, +5V, front to rear) face west.
+# - Rf (OA -> FB) lies behind the op amp; FB reaches it round the east side (pin 1 GND gets its own via), OA round
+#   the west side, and +15V (pin 7) passes under Rf between its pads. +5V (pin 8) drops to an In2 row at once.
+# - Rg (FB -> VREF) stands east of Rf; the +15V row (F, y 142.45) passes under it, the VREF row (F, y 143.25) ties
+#   to its rear pad. Both rows stay below y 143.5 so they pass DRV_B's F/B via at (444.6, 146.5) east of channel 4.
+# - The input divider (R, R+1, C) is in front of the op amp's east half: IN leaves pin 3 east, then a row joins the
+#   three IN pads; R's DAC pad has a via to the DAC bus on B (front edge, y 127.75-129.25).
+# - The output RC (R+4, C+1) and the M80 decoupling (C+3, straight to the PowerPAD) sit front-west; BIAS gets a
+#   via to B, where the router takes it west (ch1, ch2) or east (ch3, ch4).
+# - C+2 (+15V decoupling) stands east of Rg across the VREF row (0.18 mm each side, 0.15 rule): pad 1 on the +15V
+#   row, pad 2 behind it with a GND via clear of the B band. Channel 4's would come within 2.5 mm of DRV_B's via,
+#   so it stands in front of the rows east of Rg instead (CH4_C15), its GND via in front of the B band.
+# Pitch 10.6 mm: channel 4's Rg must keep 2.5 mm from DRV_B's via (0.8 mm) at (444.6, 146.5).
+CH_X = [404.9 + 10.6 * k for k in range(4)]        # op amp centres
+CH_Y = 136.0
+# role: (dx, Y, rotation); roles as ch(): U, Rf = R+3, Rg = R+2, Rin = R (DAC -> IN), Rsh = R+1 (IN -> GND),
+# Cin = C (IN -> GND), Ro = R+4 (OA -> BIAS), Co = C+1 (BIAS -> GND), C15 = C+2 (+15V), C80 = C+3 (M80).
+CH_TEMPLATE = {
+    "U": (0.0, CH_Y, 0),
+    "Rf": (0.0, 140.7, 180),      # pad 1 (OA) west
+    "Rg": (4.5, 142.9, 90),       # pad 1 (FB) front
+    "Rin": (0.55, 131.6, 90),     # pad 1 (DAC) front
+    "Rsh": (4.25, 131.5, 270),    # pad 1 (IN) rear
+    "Cin": (2.4, 131.4, 270),     # pad 1 (IN) rear
+    "Ro": (-4.6, 131.6, 270),     # pad 1 (OA) rear
+    "Co": (-4.45, 128.9, 180),    # pad 1 (BIAS) west
+    "C15": (6.5, 143.25, 90),     # pad 1 (+15V) front, on the +15V row; the VREF row passes between the pads
+    "C80": (-1.6, 131.35, 90),    # pad 1 (GND) front, pad 2 (M80) rear
+}
+
+
+def ch_refs(n):
+    r, c = 202 + 5 * (n - 1), 206 + 4 * (n - 1)
+    return {"U": f"U{202 + n}", "Rin": f"R{r}", "Rsh": f"R{r + 1}", "Rg": f"R{r + 2}", "Rf": f"R{r + 3}",
+            "Ro": f"R{r + 4}", "Cin": f"C{c}", "Co": f"C{c + 1}", "C15": f"C{c + 2}", "C80": f"C{c + 3}"}
+
+
+for _n in range(1, 5):
+    for _role, _ref in ch_refs(_n).items():
+        _dx, _y, _rot = CH_TEMPLATE[_role]
+        P[_ref] = (round(CH_X[_n - 1] + _dx, 3), _y, _rot, "F")
+CH4_C15 = (6.7, 141.0, 270)       # channel 4: pad 1 (+15V) rear, touching the +15V row
+P["C220"] = (round(CH_X[3] + CH4_C15[0], 3), CH4_C15[1], CH4_C15[2], "F")
 GROUPS += [
     ("dac + ref", ["U202", "U201", "C205", "C203", "C204"], (PREC_X0, 127.6, 463.0, 136.0), "F", 0, 0.4),
     ("adc1/2 + sense", ["U301", "U302", "C304", "C307"] + [f"R{i}" for i in range(306, 314)] + ["C305", "C306", "C308", "C309"],

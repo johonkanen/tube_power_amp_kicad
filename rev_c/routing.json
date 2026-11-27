@@ -25,7 +25,7 @@
   "off",
   "--no-fix-drc-settings",
   "--net-clearances",
-  "/home/jari/dev/tube_power_amp_kicad/build/revc/net_clearances.json"
+  "/home/jari/dev/tube_power_amp_kicad/.claude/worktrees/agent-a0db970ebfc8b3dc4/build/revc/net_clearances.json"
  ],
  "default_layer_costs": [
   1,
