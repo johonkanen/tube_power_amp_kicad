@@ -157,4 +157,32 @@ These used to be hardware on rev B:
    - **DRV_B:** In2 between J105's pin rows, then in front of the band, then up a column at x 444.6.
    - **Placement for this:** columns kept free in the front band. The -80 V bulk is at x 387.8-399, op amp channels are 11 mm wide from x 399.4, and the precision cluster starts at x 445.8.
    - **DRC:** 0 errors, 0 parity. All plate, clamp, heater and 450 V nets are connected; 250 unconnected (low voltage, not routed). The order inside each channel and in the precision cluster gets tidied with the routing.
+
+   **Low-voltage routing, passes 1-5 (2026-11-26 to 2026-11-27)**:
+   - **Chain** (`route_chain.sh`): build.sh (placement, heater / plate / 450 V copper) -> stitching vias (`ground_vias.py`) -> scripted channel and cluster copper (`channel_copper.py`) -> KRT steps by net group (`rev_c/routing.json`), each locked -> pours (`pours.py`) -> grounds step -> refill.
+   - **Rule areas** (DRC and KRT both read them):
+     - no via within 7.5 mm of the B plate lanes;
+     - no In2 track or inner pour within 4.95 mm of them;
+     - router-only fences round the 1.25 kV pads, along the lanes and round the heater junctions. `pours.py` removes them, because KRT does not hold 6.3 mm to pads by itself.
+   - **Pours:**
+     - GND everywhere and the GNDD island at the ribbons, on all layers;
+     - M80 on In2 under the op amps, with a front-edge finger to R201 / R314. Each OPA462's V- pin is stubbed to its PowerPAD.
+   - **Results by pass:**
+
+     | Pass | Unconnected | Notes |
+     |---|---|---|
+     | 1 | 60 | 2 clearance errors |
+     | 2 | 34 | supply first, deeper front band, pad fences |
+     | 3 | 34 | net-aware sub-zones |
+     | 4 | 39 | M80 pour; BIAS80 0.25 mm |
+     | 5 (subagent, merged at c7aefca) | **0** | DRC 0 errors, parity 0, 94 signal vias, GNDD one island |
+
+     Pass 5 drew most of the front band by script: the op amp channel template (four copies at a 10.6 mm pitch), the +15 V / VREF rows on F, the +5 V row on In2, the DAC staircase on B, the ADC filter blocks, the rail-monitor escapes and the hard Kelvin runs. KRT routes the rest. KRT is not deterministic: two consecutive runs both closed, but tracks differ run to run.
+   - **User decisions 2026-11-28:**
+     - BIAS80 clearance 0.25 mm under solder mask (IPC-2221 B4, as rev B): confirmed.
+     - The GNDD connector pins (J201 tab, J501 / J502) connect solid to the GNDD pour, with no thermal relief: confirmed.
+   - **Open:**
+     - The router-drawn west-gate runs (BIAS1 / BIAS2, K1 / K2, KELV1) are legal but wiggly; they could be scripted.
+     - GRID tracks cross the In2 HTR1 pour at the rear: it stays one island, but the path is thinner there. Order 1 oz inner copper.
+     - In1 GND is in 9 islands: the front band is the main one; the islands between the sockets join through the F / B pours; the one east of V4 is J101's GND_PWR star tab area.
 4. **DRC, renders, STATUS.**
