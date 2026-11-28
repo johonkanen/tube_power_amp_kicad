@@ -39,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from channel_copper import track, via  # noqa: E402
 
-F, B = pcbnew.F_Cu, pcbnew.B_Cu
+F, B, IN2 = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu
 W, WK = 0.25, 0.6
 
 # the gate (see the docstring); c = x + y of each north-west ray, 0.7071 apart (0.5 mm pitch)
@@ -139,6 +139,25 @@ def bias(b):
                       (375.3, 181.6), (373.96, 182.94), (373.96, 185.2)])
 
 
+def rear(b):
+    """Off the heater pours (finishing pass): the router ran GRID1 and BIAS3 / BIAS4 across the In2 HTR1 pour to vias
+    in the rear band; heater_copper.py now fences In2 there, and these three are drawn on F.
+    - GRID1: V1's stopper R102 out between pins 5 and 6, east over standoff H2 (y 183.8) into C101's grid pad, and
+      on to R101's GRID1 pad.
+    - BIAS3 / BIAS4: from channel_copper.py's F columns (x 447.8 / 448.7) north beside DRV_B's column (2.8 mm, below
+      C104's DRV_B pad), an In2 hop under DRV_B's F run (y 172.2; vias at y 164-165 and 175.4, in front of the
+      pours), then F 45 degrees north-east into R109 / R113's BIAS pads (R109 turned 180 so GRID3 does not cross)."""
+    T(b, "GRID1", F, [(298.466, 174.046), (298.466, 177.3), (299.57, 179.47), (303.6, 183.5), (303.9, 183.8),
+                      (318.0, 183.8), (321.5, 180.3), (321.5, 178.5)], 0.3)
+    T(b, "GRID1", F, [(321.5, 178.5), (324.5, 175.5), (328.5, 171.5), (330.0, 171.5)], 0.3)
+    for net, x, y0, rx, y1 in (("BIAS3", 447.8, 164.0, 450.96, 176.0), ("BIAS4", 448.7, 165.0, 457.04, 175.4)):
+        T(b, net, F, [(x, 147.5), (x, y0)])
+        via(b, net, (x, y0))
+        T(b, net, IN2, [(x, y0), (x, 175.4)])
+        via(b, net, (x, 175.4))
+        T(b, net, F, [(x, 175.4), (x, y1), (rx, y1 + rx - x), (rx, 185.2)])     # (BIAS3 1.06 mm from BIAS4)
+
+
 def main():
     src, out = sys.argv[1], sys.argv[2]
     b = pcbnew.LoadBoard(src)
@@ -147,6 +166,7 @@ def main():
     adc_end_f(b)
     west_ends(b)
     cathodes(b)
+    rear(b)
     pcbnew.SaveBoard(out, b)
     print(f"{out}: west gate (BIAS1 / BIAS2, K1 / KELV1, K2 / KELV2) and the V1 / V2 cathode copper; locked")
 

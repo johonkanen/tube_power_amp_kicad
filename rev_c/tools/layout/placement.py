@@ -195,7 +195,7 @@ P["R115"] = (442.50, 172.20, 180, "B")      # V4 screen
 P["R101"] = (327.00, 171.50, 0, "F")        # GRID1 = C101 pad 2 (321.5, 178.5); under C101, clear of R103's pads
 P["R105"] = (371.00, 185.20, 180, "F")      # GRID2 = C102 pad 2 (376.5, 178.5); rear edge strip (0.58 mm pad to edge);
 #   turned 180 (finishing pass): BIAS2 pad east, so west_copper.py's BIAS2 reaches it without crossing GRID2
-P["R109"] = (448.00, 185.20, 0, "F")        # GRID3 = C103 pad 2 (444.6, 178.5); rear edge strip
+P["R109"] = (448.00, 185.20, 180, "F")    # (turned 180, finishing pass: BIAS3 pad east, as R105)        # GRID3 = C103 pad 2 (444.6, 178.5); rear edge strip
 P["R113"] = (460.00, 185.20, 0, "F")        # GRID4 = C104 pad 2 (467.1, 166.5); rear edge strip
 
 # cathode sets: 1 ohm shunt, S3M, Kelvin net tie, test pads (K and its ground) on F
