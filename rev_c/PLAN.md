@@ -91,7 +91,10 @@ These used to be hardware on rev B:
 
 | # | Requirement |
 |---|---|
-| F1 | **Over-current** per tube from ADC1 / ADC2. At 860 SPS the four channels are read at least every 10 ms. Trip by dropping **HV_ENABLE to the HV supplies on W17** (user decision 2026-11-28). The PSU's main-voltage cut is only the backstop when the control board is missing. Needs: HV_ENABLE low stops the HV supplies' gate drivers in hardware within ms; the output capacitors' remaining energy goes into the tubes, well inside the seconds they survive at 0 V bias |
+| F1 | **Over-current** per tube from ADC1 / ADC2. At 860 SPS the four channels are read at least every 10 ms. Trip by dropping **HV_ENABLE to the HV supplies on W17** (user decision 2026-11-28). The PSU's main-voltage cut is only the backstop when the control board is missing. Met:
+  - HV_ENABLE (W17 pad 38) drives the Si8271 EN pins directly, with a 10k pull-down, and the bridges stop in under 100 µs (HV supplies rev4 PLAN D13; interfaces.md section 8).
+  - The control board's heartbeat one-shot also drops HV_ENABLE within about 20 µs if the FPGA stalls.
+  - There is no active discharge: with the bias lost, the outputs fall below 50 V through the tubes in about 141 ms; with the bias clamped cold, through the bleeders in about 39 s. Stored energy is about 15.5 J. All of this is well inside the seconds the tubes survive at 0 V bias |
 | F2 | **Rail monitoring** from ADC3: -80 V (D6), +15 V, +5 V, and VREF2V5 against the ADC's internal reference |
 | F3 | **Stale-data rule:** an I2C error, an ADC that doesn't respond, or a reading that doesn't update counts as a fault |
 | F4 | **Bias sequence:** DAC at zero (cold) until -80 V and +15 V are good. HV only after warm-up. The firmware clamps the DAC codes for each tube type. **Preferred, not required:** -80 V up no later than +15 V. Otherwise BIASn goes up to +14 V for a few ms at power-up (rev_c/sim/opamp/results.md item 4). That is harmless with no HV, and the board has no parts for it (sim P2 not fitted) |
