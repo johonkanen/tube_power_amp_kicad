@@ -143,6 +143,9 @@ def main():
     # the sockets), and a B run across the band left V4 on a 1.5 mm neck. No other-net track on B over the HTR2
     # pour; no via at either finger's junction on any layer (In2's HTR1 pour keeps the router's grid tracks, as before).
     fence(board, with_finger(394.5, 7.0), (B,), "heater fence HTR2 B", vias=True)
+    # (finishing pass) the same over the In2 HTR1 pour: the router ran GRID1 / BIAS3 / BIAS4 across it on In2 to
+    # vias in the rear band, which thinned the 3.2 A In1 + In2 path; no track on In2 and no via over it
+    fence(board, with_finger(383.0, 7.0), (IN2,), "heater fence HTR1 In2", vias=False)
     for cx, lays in ((394.5, (B,)), (383.0, (IN1, IN2))):
         fence(board, [(cx - 5.0, REAR_Y0 - 2.5), (cx + 5.0, REAR_Y0 - 2.5), (cx + 5.0, REAR_Y0 + 3.5),
                       (cx - 5.0, REAR_Y0 + 3.5)], lays, f"heater fence junction {cx}", vias=False)

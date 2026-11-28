@@ -184,5 +184,12 @@
    "M80",
    "*/M80"
   ]
+ },
+ "fab": {
+  "_comment": "fab_fixes.py (end of route_chain.sh): JLC standard 4-layer via 0.6 / 0.3 (every via on the board is 0.6 / 0.3 or larger); run with --no-fiducials (finest pitch 0.5 mm)",
+  "via": [
+   0.6,
+   0.3
+  ]
  }
 }
