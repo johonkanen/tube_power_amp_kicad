@@ -187,7 +187,7 @@ P["C101"] = (344.00, 178.50, 0, "F")        # V1 (rev B C103)
 P["C102"] = (399.00, 178.50, 0, "F")        # V2 (rev B C104)
 P["C103"] = (467.10, 178.50, 0, "F")        # V3 (rev B C105)
 P["C104"] = (444.60, 166.50, 180, "F")      # V4 (rev B C106)
-P["R103"] = (340.74, 172.20, 0, "B")        # V1 screen
+P["R103"] = (340.74, 172.20, 0, "B")        # V1 screen (Stackpole RSMF5, 6 x 17.5 mm body: clears standoff H2)
 P["R107"] = (404.00, 172.20, 0, "B")        # V2 screen
 P["R111"] = (406.70, 178.50, 270, "F")      # V3 screen, standing
 P["R115"] = (442.50, 172.20, 180, "B")      # V4 screen
@@ -237,7 +237,8 @@ FRONT_Y1 = 146.5     # routing pass 2: the band reaches the via ban's edge (OT_B
 # dividers east); the ribbon-side parts (I2C series / pull-ups, soft tie) beside J502.
 GROUPS = [
     ("m80 bulk", ["C201"], (M80_X0, 131.6, M80_X1, 142.3), "F", 0, 0.3),
-    ("m80 small", ["D201", "C202"], (M80_X0, 127.6, M80_X1, 131.6), "F", 0, 0.3),   # DRV_A turns north at 384.8
+    ("m80 small", ["D201"], (M80_X0, 127.6, 395.6, 131.6), "F", 0, 0.3),   # DRV_A turns north at 384.8
+    ("m80 c202", ["C202"], (395.6, 127.6, 398.0, 131.6), "F", 90, 0.2),   # standing: channel 1's 1206 Co reaches x 398.1
 ]
 # Front-band pass 5: each op amp channel is an explicit template (CH_TEMPLATE), copied four times at CH_X[n];
 # channel_copper.py draws its copper from the same numbers. Op amp at rotation 0: pins 1-4 (GND, FB, IN, M80,
@@ -266,9 +267,9 @@ CH_TEMPLATE = {
     "Rsh": (4.25, 131.5, 270),    # pad 1 (IN) rear
     "Cin": (2.4, 131.4, 270),     # pad 1 (IN) rear
     "Ro": (-4.6, 131.6, 270),     # pad 1 (OA) rear
-    "Co": (-4.45, 128.9, 180),    # pad 1 (BIAS) west
+    "Co": (-4.45, 128.45, 180),   # pad 1 (BIAS) west; 2.2 uF 1206 (2026-11-28): 0.45 mm forward, pads 0.5 mm from the edge
     "C15": (6.5, 143.25, 90),     # pad 1 (+15V) front, on the +15V row; the VREF row passes between the pads
-    "C80": (-1.6, 131.35, 90),    # pad 1 (GND) front, pad 2 (M80) rear
+    "C80": (-1.6, 131.45, 90),    # pad 1 (GND) front, pad 2 (M80) rear (0.1 mm back, clear of the 1206 Co)
 }
 
 

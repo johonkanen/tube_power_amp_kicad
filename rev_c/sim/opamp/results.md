@@ -20,6 +20,8 @@ and the three plots next to this file.
 
 No schematic change is needed. Two optional changes are in [Proposals](#proposals).
 
+**Re-check 2026-11-28, Co = 2.2 uF 1206 (part checks):** loop gain with no Cf (as built), Co = 2.2 uF, 0.7 uF (the derated 1206 at 70 V) and 1 uF: phase margin 81.2 deg and gain margin 30.7 dB in all three (`run_sims.loop_gain`, netlists `loop_revc_noCf_Co*`). Co does not move the loop (the 1k isolates it).
+
 **Applied 2026-11-25 (user): P1.** The 1 nF across Rf is removed from the schematic, giving 81° phase margin; this run was with it fitted. **P2 not fitted.** The power-up excursion is harmless without HV, so the sequencing preference is noted in rev_c/PLAN.md (F4) instead.
 
 ## Model

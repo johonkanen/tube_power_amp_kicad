@@ -2824,8 +2824,8 @@
 				)
 			)
 		)
-		(property "Value" "100u/100V 105C"
-			(at 122 72.39 0)
+		(property "Value" "68u/100V 105C"
+			(at 121.45 72.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6090,15 +6090,15 @@
 				)
 			)
 		)
-		(property "Value" "1u/100V"
-			(at 227.37 147.32 0)
+		(property "Value" "2.2u/100V X7S 1206"
+			(at 233.42 147.32 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 221.9452 149.86 0)
 			(effects
 				(font
@@ -7883,15 +7883,15 @@
 				)
 			)
 		)
-		(property "Value" "1u/100V"
-			(at 328.97 147.32 0)
+		(property "Value" "2.2u/100V X7S 1206"
+			(at 335.02 147.32 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 323.5452 149.86 0)
 			(effects
 				(font
@@ -9676,15 +9676,15 @@
 				)
 			)
 		)
-		(property "Value" "1u/100V"
-			(at 430.57 147.32 0)
+		(property "Value" "2.2u/100V X7S 1206"
+			(at 436.62 147.32 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 425.1452 149.86 0)
 			(effects
 				(font
@@ -11469,15 +11469,15 @@
 				)
 			)
 		)
-		(property "Value" "1u/100V"
-			(at 532.17 147.32 0)
+		(property "Value" "2.2u/100V X7S 1206"
+			(at 538.22 147.32 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 526.7452 149.86 0)
 			(effects
 				(font

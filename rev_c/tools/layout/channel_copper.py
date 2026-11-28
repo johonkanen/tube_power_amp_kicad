@@ -112,11 +112,11 @@ def channel(board, n):
     T(dac, [(0.55, 130.775), (0.55, DAC_VIA_Y)])
     V(dac, (0.55, DAC_VIA_Y))
     # BIAS: Ro pad 2 -> Co pad 1, and a via
-    T(bias, [(-4.6, 130.775), (-5.25, 130.125), (-5.25, 128.9)])
+    T(bias, [(-4.6, 130.775), (-5.25, 130.125), (-5.9, 129.4), (-5.9, PL.CH_TEMPLATE["Co"][1])])   # Co pad 1 (1206: dx -5.9)
     T(bias, [(-4.6, 130.775), (-3.4, 130.75)])
     V(bias, (-3.4, 130.75))
     # M80: C80 pad 2 -> PowerPAD
-    T("M80", [(-1.6, 132.3), (-1.0, 133.9)], 0.4)
+    T("M80", [(-1.6, PL.CH_TEMPLATE["C80"][1] + 0.95), (-1.0, 133.9)], 0.4)
     # +15V: pin 7 -> under Rf -> row; C15 on the row, its GND via in the gap
     T("+15V", [(-2.7, 136.635), (-3.95, 136.635), (-3.95, 139.4), (0.0, 139.4), (0.0, Y15)])
     if n < 4:      # C15 across the VREF row: GND pad behind it, via further back (clear of the B band)

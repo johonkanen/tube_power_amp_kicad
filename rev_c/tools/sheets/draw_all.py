@@ -221,7 +221,7 @@ def sheet02(d):
            "14.8 mA (four OPA462 at 3.7 mA max) + about 1 mA.", 0, 2.2)
     R(d, "R201", 2, 1, "M80_IN", "M80", "10R 1W fusible wirewound", rot=90)
     d.part("D", "D201", 3, 2, {1: "GND", 2: "M80"}, value="S1G (reverse clamp)")
-    CP(d, "C201", 4, 2, "GND", "M80", "100u/100V 105C")
+    CP(d, "C201", 4, 2, "GND", "M80", "68u/100V 105C")
     C(d, "C202", 5, 2, "GND", "M80", "100n/100V")
     d.flag("M80", 3, 3.4)
     d.text("100 uF: hold-up for the op amps' negative rail (about 10 V drop in 60 ms at 15 mA), so the FPGA sees a "
@@ -252,7 +252,7 @@ def sheet02(d):
         R(d, f"R2{n}2", c0 + 1.6, r0 + 3.4, f"FB{n}", "VREF2V5", "10k 0.1%", rot=0)
         R(d, f"R2{n}3", c0 + 3.0, r0 + 3.4, f"OA{n}", f"FB{n}", "280k 0.1%", rot=0)
         R(d, f"R2{n}4", c0 + 4.0, r0 + 0.4, f"OA{n}", f"BIAS{n}", "1k", rot=90)
-        C(d, f"C2{n}2", c0 + 4.4, r0 + 1.6, f"BIAS{n}", "GND", "1u/100V")
+        C(d, f"C2{n}2", c0 + 4.4, r0 + 1.6, f"BIAS{n}", "GND", "2.2u/100V X7S 1206")
         C(d, f"C2{n}3", c0 + 1.2, r0 + 5.6, "+15V", "GND", "100n")
         C(d, f"C2{n}4", c0 + 2.2, r0 + 5.6, "GND", "M80", "100n/100V")
     d.text("Per channel: DAC -> 10k / 115k (k = 0.920; the 115k holds the input at 0 V = cold if the DAC output is "
@@ -341,7 +341,7 @@ SYMFP = {   # symbol -> (footprint, candidate part, note)
     "Q_PMOS_GDS": ("Package_TO_SOT_SMD:SOT-223-3_TabPin2", "BSP92P H6327 (Infineon)", "250 V"),
     "NetTie_2": ("NetTie:NetTie-2_SMD_Pad0.5mm", "", "Kelvin tap at the shunt pad"),
     "TestPoint": ("TestPoint:TestPoint_Pad_D2.0mm", "", "cathode test pad, probed from below"),
-    "OPA462": ("Package_SO:TI_SO-PowerPAD-8_ThermalVias", "OPA462DDAR (TI, 180 V)", "PowerPAD = V- (-80 V): copper area for 0.35 W; confirm the pad against DDA0008J"),
+    "OPA462": ("Package_SO:TI_SO-PowerPAD-8_ThermalVias", "OPA462IDDAR (TI, 180 V; tube: OPA462IDDA)", "PowerPAD = V- (-80 V); footprint matches TI DDA0008J (part_checks.md). Low stock at TI / LCSC: buy ahead or consign"),
     "ADS1115IDGS": ("Package_SO:MSOP-10_3x3mm_P0.5mm", "ADS1115IDGSR (TI)", "VSSOP-10 (DGS)"),
     "DAC7578xPW": ("Package_SO:TSSOP-16_4.4x5mm_P0.65mm", "DAC7578SPW (TI)", "TSSOP: power-on reset to zero scale (TI)"),
     "ADR4525": ("Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "ADR4525BRZ (ADI)", ""),
@@ -360,18 +360,18 @@ SYMFP = {   # symbol -> (footprint, candidate part, note)
     "Conn_02x07_Odd_Even": ("Connector_IDC:IDC-Header_2x07_P2.54mm_Vertical", "61201421621 (Wurth)", "shrouded, keyed"),
     "Conn_02x05_Odd_Even": ("Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical", "61201021621 (Wurth)", "shrouded, keyed"),
 }
-TAB48 = "2x PCB blade tab 4.8 mm (0.187 in), 2 legs on 5.00 mm, 1.4 mm holes (interfaces.md 4.1); order code to confirm"
+TAB48 = "2x PCB blade tab 4.8 mm (0.187 in), 2 legs on 5.00 mm, 1.4 mm holes (interfaces.md 4.1): Wurth 7471212 (15 A)"
 CONN = {"J101": (LOC + "BladeTab_4.8mm_x2_P10.20mm_Inline", TAB48, "fully insulated receptacles; in line on 10.2 mm"),
         "J102": (LOC + "BladeTab_4.8mm_x1", TAB48.replace("2x ", "1x "), "fully insulated receptacle"),
-        "J103": (LOC + "BladeTab_6.3mm_x2_P11.50mm", TAB48.replace("4.8 mm (0.187 in)", "6.3 mm (0.250 in)"), "6.4 A; tabs on 11.5 mm"),
+        "J103": (LOC + "BladeTab_6.3mm_x2_P11.50mm_Legs5.08mm", "2x PCB blade tab 6.3 mm (0.250 in), 2 legs on 5.08 mm, 1.4 mm holes: Wurth 7471287 (15 A)", "6.4 A; tabs on 11.5 mm; legs on 5.08 mm (no Wurth 6.3 mm tab on 5.00 mm)"),
         "J104": (LOC + "BladeTab_4.8mm_x3_OT", TAB48.replace("2x ", "3x "), "OT_A / OT_CT / OT_B at 0 / 26.4 / 52.8 mm, OT_CT 6.5 mm forward"),
-        "J105": ("Connector_Molex:Molex_Mini-Fit_Jr_5566-06A_2x03_P4.20mm_Vertical", "Molex 39-28-1063 class (Mini-Fit Jr 5566-06A; order code to confirm)",
+        "J105": ("Connector_Molex:Molex_Mini-Fit_Jr_5566-06A_2x03_P4.20mm_Vertical", "Molex 39-28-1063 (Mini-Fit Jr 5566-06A, 600 V, 8 A; 94V-0 version 39-28-8060)",
                  "600 V AC/DC; housing 39-01-2060, terminals 39-00-0039; circuit 6 N/C"),
         "J201": (LOC + "BladeTab_4.8mm_x2_P9.50mm", TAB48, "fully insulated receptacles")}
 
 
 REF_FP = {   # per-part footprint exceptions (rev B layout 2026-11-24): R111 = V3 screen resistor, same ref in rev C
-    "R111": (LOC + "R_Axial_Power_L25.0mm_W9.0mm_P10.16mm_Vertical_Tight", "1k 5 W flameproof metal oxide, standing",
+    "R111": (LOC + "R_Axial_Power_L25.0mm_W9.0mm_P10.16mm_Vertical_Tight", "Stackpole RSMF5JB1K00 (5 W, 6.0 x 17.5 mm), standing",
              "V3's screen resistor stands on F in the V2-V3 gap (no room for a lying one)"),
 }
 
@@ -386,8 +386,10 @@ def footprint_for(ref, sym, v):
         return SYMFP[sym]
     if sym == "R":
         if v.startswith("1k 5W"):
-            return ("Resistor_THT:R_Axial_Power_L25.0mm_W6.4mm_P27.94mm", "1k 5 W flameproof metal oxide (25 x 6.4 mm, as rev A)",
-                    "layout 2026-11-24: mounted lying on the B (plate) side, body raised 2 mm, hand-soldered")
+            return ("Resistor_THT:R_Axial_Power_L25.0mm_W6.4mm_P27.94mm",
+                    "Stackpole RSMF5JB1K00 (5 W metal oxide, flame proof, 6.0 x 17.5 mm); alt. TE ROX5SSJ1K0 (6.5 x 17.5 mm)",
+                    "2026-11-28: SQP500JB (9.5 mm wide) collided with standoff H2 and the scripted copper round R103, so a "
+                    "narrow stocked part instead (user: 'look for stocked resistors'); lying on B, raised 2 mm")
         if "fusible" in v:
             return ("Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal", "CRF251-4 / CRF110 10R (Yageo Vitrohm)",
                     "fusible wirewound; inrush of C201 (8 A peak, 0.32 J) to confirm")
@@ -396,7 +398,7 @@ def footprint_for(ref, sym, v):
         if ref[2:3] == "1" and ref[1] == "1" and len(ref) == 4 and ref[3] in "01" and ref[2] in "1234":
             pass
         if v == "91k":
-            return ("Resistor_SMD:R_2512_6332Metric", "91k 1 % 2512 high-voltage thick film, >= 500 V working (KOA HV732H / Vishay CRHV class)",
+            return ("Resistor_SMD:R_2512_6332Metric", "91k 1 % 2512 HV thick film, 3000 V working: Stackpole HVCB2512FKD91K0 (code from the catalogue scheme: confirm the listing)",
                     "grid leak; -240 V blocking transient across it (layout 2026-11-24: SMD on the B side)")
         if v == "5.6k":
             return R1206, "5.6k 1 % 1206 (200 V)", "grid stopper inside the socket's pin circle, at pin 5 (layout)"
@@ -411,18 +413,22 @@ def footprint_for(ref, sym, v):
         return R0805, f"{v.split()[0]} 1 % 0603", ""
     if sym in ("C", "C_Polarized"):
         if "630V" in v and "MKP" in v:
-            return ("Capacitor_THT:C_Rect_L26.5mm_W8.5mm_P22.50mm_MKS4", "220n 630 V MKP, P 22.5 mm (WIMA MKP4 26.5 x 7 / Kemet R76 class)",
+            return ("Capacitor_THT:C_Rect_L26.5mm_W8.5mm_P22.50mm_MKS4", "220n 630 V MKP, P 22.5 mm: WIMA MKP4J032205D00KSSD (7 x 16.5 x 26.5 mm)",
                     "body width <= 8.5 mm (layout)")
         if "630V" in v:
             return "Capacitor_SMD:C_1812_4532Metric", "100n 630 V X7R 1812", ""
-        if "100u/100V" in v:
-            return "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm", "UPW2A101MPD (Nichicon, 105 C)", ""
+        if "68u/100V" in v:
+            return ("Capacitor_THT:CP_Radial_D10.0mm_P5.00mm", "UPW2A680MPD (Nichicon, 68 uF 100 V, 10 x 20 mm, 105 C)",
+                    "100 uF / 100 V is 12.5 mm (UPW2A101MHD) and does not fit; 68 uF: about 270 ms hold-up after -80 V is lost")
         if v == "10u/100V 105C":
             return "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", "UPW2A100MED (Nichicon, 105 C)", ""
+        if "X7S 1206" in v:
+            return ("Capacitor_SMD:C_1206_3216Metric", "KGM31AS72A225KU (Kyocera AVX, 2.2 uF 100 V X7S 1206)",
+                    "about 0.7 uF left at 70 V (part_checks.md); a 1 uF part keeps about 0.36 uF")
         if "X7S 1210" in v:
             return "Capacitor_SMD:C_1210_3225Metric", "GRM32EC72A106KE05 (Murata)", "about 30 % left at 72 V"
         if "/100V" in v:
-            return "Capacitor_SMD:C_0805_2012Metric", f"{v.split('/')[0]} 100 V X7R / X7S 0805 (GRM21BC72A105 class for 1 uF)", ""
+            return "Capacitor_SMD:C_0805_2012Metric", f"{v.split('/')[0]} 100 V X7R 0805 (GRM21BR72A104KAC4L for 100 nF)", ""
         if v.startswith("10u"):
             return "Capacitor_SMD:C_1206_3216Metric", f"{v} X7R 1206", ""
         if v.startswith(("220n", "330n")):

@@ -2810,7 +2810,7 @@
 				)
 			)
 		)
-		(property "Footprint" "tube_power_amp_revc:BladeTab_6.3mm_x2_P11.50mm"
+		(property "Footprint" "tube_power_amp_revc:BladeTab_6.3mm_x2_P11.50mm_Legs5.08mm"
 			(at 30.48 106.68 0)
 			(effects
 				(font

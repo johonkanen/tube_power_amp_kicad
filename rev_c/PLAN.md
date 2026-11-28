@@ -212,4 +212,12 @@ These used to be hardware on rev B:
    - **Open:**
      - In1 GND is in 9 islands. The front band is the main one. The islands between the sockets join through the F / B pours. The one east of V4 is J101's GND_PWR star tab area.
      - Order 1 oz inner copper (heater, as before).
+
+   **Part-check changes applied 2026-11-28** (`rev_c/docs/part_checks.md`; user: SQP500JB, "if it becomes difficult to fit then look for stocked resistors"):
+   - **Screen resistors:** SQP500JB (9.5 mm wide) collided with standoff H2 (both on the plate side) and with the scripted copper round R103. All four are now **Stackpole RSMF5JB1K00**: 5 W, flame proof, 6.0 x 17.5 mm (alt. TE ROX5SSJ1K0, 6.5 x 17.5 mm), on the original 6.4 mm, 27.94 mm-pitch footprint; R111 standing. Check stock at order time.
+   - **C207 / C211 / C215 / C219:** 2.2 uF / 100 V X7S 1206 (KGM31AS72A225KU), about 0.7 uF at 70 V. Template: Co 0.45 mm forward, C80 0.1 mm back. Loop re-check: 81 deg phase margin, unchanged.
+   - **C201:** 68 uF / 100 V, 10 mm (UPW2A680MPD); the 100 uF part is 12.5 mm. C202 stands vertical beside it.
+   - **J103:** Wurth 7471287 6.3 mm tabs, legs on 5.08 mm (new footprint `BladeTab_6.3mm_x2_P11.50mm_Legs5.08mm`).
+   - **Part numbers in the BOM:** OPA462IDDAR, Wurth 7471212, Molex 39-28-1063, WIMA MKP4J032205D00KSSD, Stackpole HVCB2512FKD91K0 (confirm the listing), GRM21BR72A104KAC4L.
+   - **Result:** ERC 0 / 0; chain: DRC 0 errors, 0 unconnected, parity 0, 81 signal vias.
 4. **DRC, renders, STATUS.**

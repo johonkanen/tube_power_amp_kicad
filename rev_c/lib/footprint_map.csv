@@ -4,25 +4,25 @@ C101,Capacitor_THT:C_Rect_L26.5mm_W8.5mm_P22.50mm_MKS4,220n/630V MKP
 C102,Capacitor_THT:C_Rect_L26.5mm_W8.5mm_P22.50mm_MKS4,220n/630V MKP
 C103,Capacitor_THT:C_Rect_L26.5mm_W8.5mm_P22.50mm_MKS4,220n/630V MKP
 C104,Capacitor_THT:C_Rect_L26.5mm_W8.5mm_P22.50mm_MKS4,220n/630V MKP
-C201,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,100u/100V 105C
+C201,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,68u/100V 105C
 C202,Capacitor_SMD:C_0805_2012Metric,100n/100V
 C203,Capacitor_SMD:C_0603_1608Metric,1u
 C204,Capacitor_SMD:C_0603_1608Metric,1u
 C205,Capacitor_SMD:C_0603_1608Metric,100n
 C206,Capacitor_SMD:C_0805_2012Metric,330n
-C207,Capacitor_SMD:C_0805_2012Metric,1u/100V
+C207,Capacitor_SMD:C_1206_3216Metric,2.2u/100V X7S 1206
 C208,Capacitor_SMD:C_0603_1608Metric,100n
 C209,Capacitor_SMD:C_0805_2012Metric,100n/100V
 C210,Capacitor_SMD:C_0805_2012Metric,330n
-C211,Capacitor_SMD:C_0805_2012Metric,1u/100V
+C211,Capacitor_SMD:C_1206_3216Metric,2.2u/100V X7S 1206
 C212,Capacitor_SMD:C_0603_1608Metric,100n
 C213,Capacitor_SMD:C_0805_2012Metric,100n/100V
 C214,Capacitor_SMD:C_0805_2012Metric,330n
-C215,Capacitor_SMD:C_0805_2012Metric,1u/100V
+C215,Capacitor_SMD:C_1206_3216Metric,2.2u/100V X7S 1206
 C216,Capacitor_SMD:C_0603_1608Metric,100n
 C217,Capacitor_SMD:C_0805_2012Metric,100n/100V
 C218,Capacitor_SMD:C_0805_2012Metric,330n
-C219,Capacitor_SMD:C_0805_2012Metric,1u/100V
+C219,Capacitor_SMD:C_1206_3216Metric,2.2u/100V X7S 1206
 C220,Capacitor_SMD:C_0603_1608Metric,100n
 C221,Capacitor_SMD:C_0805_2012Metric,100n/100V
 C301,Capacitor_SMD:C_0603_1608Metric,100n
@@ -49,7 +49,7 @@ D110,Diode_SMD:D_SMC,S3M (3 A)
 D201,Diode_SMD:D_SMA,S1G (reverse clamp)
 J101,tube_power_amp_revc:BladeTab_4.8mm_x2_P10.20mm_Inline,W04-b V_ANODE / GND_PWR (4.8 mm tabs)
 J102,tube_power_amp_revc:BladeTab_4.8mm_x1,W05-b V_SCREEN (4.8 mm tab)
-J103,tube_power_amp_revc:BladeTab_6.3mm_x2_P11.50mm,W06-b HEATER (6.3 mm tabs)
+J103,tube_power_amp_revc:BladeTab_6.3mm_x2_P11.50mm_Legs5.08mm,W06-b HEATER (6.3 mm tabs)
 J104,tube_power_amp_revc:BladeTab_4.8mm_x3_OT,W11-a OT_A / OT_B / OT_CT (4.8 mm tabs)
 J105,Connector_Molex:Molex_Mini-Fit_Jr_5566-06A_2x03_P4.20mm_Vertical,"W24-b DRIVE (Mini-Fit Jr 2x3, 600 V; 280-390 V DC on pins 2 / 4)"
 J201,tube_power_amp_revc:BladeTab_4.8mm_x2_P9.50mm,W09-b -80V / BIAS_RTN (4.8 mm tabs)
