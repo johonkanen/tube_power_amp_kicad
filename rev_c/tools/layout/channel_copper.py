@@ -30,15 +30,11 @@ Buses:
 - DAC1..4: B along the front edge (y 127.75 + 0.5 (n - 1), DAC1 frontmost), a staircase: each lane turns north
   at its channel into Rin's via (y 130.0); at the east end each lane runs on to its fan-out via at U202.
 - BIAS: from each channel's via, B lanes in front of the op amps (their B PowerPAD starts at y 133.75): y 132.4
-  for BIAS1 / BIAS4, 132.9 for BIAS2 / BIAS3 (the later one passes behind the earlier one's via). BIAS1 / BIAS2
-  run west, then 45 degrees (BIAS2 outside BIAS1) under DRV_A's F column to their own vias at the west gate
-  (x 380.6 / 381.6, y 139.8: 2.6 mm from DRV_A, in front of the via ban), where the router takes them north on F
-  (it had routed BIAS1 through BIAS2's lane end, then boxed BIAS2 in); F columns from the vias north beside
-  DRV_A to y 156.5; BIAS3 / BIAS4 east under U202 to the corridor,
-  north on B to a via and on F north (x 447.8 / 448.7, clear of DRV_B's via) to y 147.5, crossing the router's
-  B runs behind the op amps (K1 / K2 into ADC1) and passing east of the F rows' corridor legs.
-The B band y 139.4-143.45 behind the op amps is left free of vias for the router's east-west runs (K1 / K2 /
-KELV1 / KELV2 from the west into the ADC1 filters).
+  for BIAS4, 132.9 for BIAS3. BIAS1 / BIAS2 (the west gate): west_copper.py. BIAS3 / BIAS4 run east under U202 to the corridor,
+  north on B to a via and on F north (x 447.8 / 448.7, clear of DRV_B's via) to y 147.5, crossing west_copper.py's
+  B lanes behind the op amps (K1 / KELV1 / K2 / KELV2 into ADC1) and passing east of the F rows' corridor legs.
+The B band y 139.4-143.45 behind the op amps is left free of vias for west_copper.py's east-west lanes (K1 / KELV1 /
+K2 / KELV2 from the west gate into the ADC1 filters).
 
 Precision cluster (placement.py ADC_BLOCK): each ADS1115 at rotation 90 has its pins 5 / 4 (front pair, N / P)
 and 6 / 7 (rear pair, P / N) on its west half. N leaves the outer pin 1.2 mm out, P the inner pin 2.85 mm out,
@@ -68,7 +64,6 @@ Y15, YREF, Y5, X_END = 142.45, 143.25, 142.3, 445.0
 DAC_Y0, DAC_VIA_Y, DAC_X_END = 127.75, 130.0, 445.2
 X15_LEG, XREF_LEG, Y15_LOW, YREF_LOW, X15_END, XREF_END = 444.6, 445.2, 134.35, 134.85, 469.275, 455.5
 BIAS_LANE = {1: 132.4, 4: 132.4, 2: 132.9, 3: 132.9}
-BIAS_WEST = {1: ((388.0, 132.4), (380.6, 139.8)), 2: ((388.5, 132.9), (381.6, 139.8))}   # lane end, gate via
 BIAS_UP = {3: (447.8, 139.3), 4: (448.7, 139.3)}      # B -> F via; F north to y 147.5
 
 
@@ -183,17 +178,7 @@ def kelvin(board):
     T("KELV3", B, [(418.6, 145.8), (418.8, 146.0), (439.6, 146.0), (442.9, 142.7), (459.2, 142.7), (459.2, 137.6)])
     via(board, "KELV3", (459.2, 137.6))
     T("KELV3", F, [(459.2, 137.6), (461.18, 137.6)])
-    # KELV2 (V2's Kelvin sense) pairs with K2's B trunk: its own via at the west gate, a B lane behind the op amps
-    # at y 140.5 (between the channels' rear vias, top 139.05, and the K trunk), up at x 449.6 just west of the
-    # ADC1 block and on F into R309's KELV pad. The router joins V2's set to the gate via (it left KELV2 open).
-    T("KELV2", B, [(379.5, 140.5), (449.6, 140.5)])
-    via(board, "KELV2", (379.5, 140.5))
-    via(board, "KELV2", (449.6, 140.5))
-    T("KELV2", F, [(449.6, 140.5), (449.6, 145.5), (449.95, 145.85), (450.78, 145.85)])
-    # and its F leg from the gate via 45 degrees north-west across the lane band to N102 (V2's Kelvin tie) pad 2:
-    # the router found this path in one run and missed it in the next (it is not deterministic)
-    T("KELV2", F, [(379.5, 140.5), (356.25, 163.75), (355.2, 164.2), (351.5, 167.9), (351.5, 169.1), (349.7, 170.9),
-                   (349.5, 170.9)])           # (bent round V2 pin 1)
+    # (KELV2 and the other west-gate runs: west_copper.py)
     T("KELV4", F, [(477.6, 170.5), (477.6, 178.6), (479.15, 180.15), (482.6, 180.15), (483.5, 181.05), (483.5, 181.8)])
     T("KELV4", F, [(461.18, 145.85), (461.18, 147.3), (471.1, 157.2), (471.1, 166.0), (474.6, 169.5), (474.6, 179.6),
                    (475.15, 180.15), (479.15, 180.15)])
@@ -276,10 +261,7 @@ def main():
     for n in range(1, 5):
         xv, yl = round(PL.CH_X[n - 1] - 3.4, 3), BIAS_LANE[n]
         if n <= 2:
-            (xe, ye), v = BIAS_WEST[n]
-            track(board, f"BIAS{n}", B, 0.25, [(xv, 130.75), (xv, yl), (xe, ye), v])
-            via(board, f"BIAS{n}", v)
-            track(board, f"BIAS{n}", F, 0.25, [v, (v[0], 156.5)])      # north along DRV_A (2.6 mm), router on
+            continue                       # BIAS1 / BIAS2: west_copper.py (the west gate)
         else:
             xu, yu = BIAS_UP[n]
             track(board, f"BIAS{n}", B, 0.25, [(xv, 130.75), (xv, yl), (xu, yl), (xu, yu)])

@@ -34,8 +34,7 @@ step() {    # step NAME GROUPS [route.py options]
 }
 step supply supply --power-nets '+5V' '+15V' '*M80_IN' --power-nets-widths 0.4 0.4 0.5
 step sockets sockets --track-width 0.3
-step west BIAS1,BIAS2 --ordering original         # the west gate's long runs first: BIAS1 / BIAS2 north past DRV_A,
-step kelv KELV2,KELV1 --track-width 0.25 --ordering original   # V2 / V1 Kelvin senses before the K nets box the cathode sets in (front-band pass 5)
+# (BIAS1 / BIAS2, K1 / KELV1, K2 / KELV2 and the V1 / V2 cathode copper: west_copper.py in build.sh)
 step cathode cathode --power-nets 'K*' '*/K*' --power-nets-widths 0.6 0.6
 step kelvin kelvin,cathode --track-width 0.25        # (with the K nets: their sense runs left open at 0.6 mm)
 step bias bias

@@ -193,7 +193,8 @@ P["R111"] = (406.70, 178.50, 270, "F")      # V3 screen, standing
 P["R115"] = (442.50, 172.20, 180, "B")      # V4 screen
 # grid leaks 91k 2512, on F (rev B: on B), close to their coupling cap's grid pad
 P["R101"] = (327.00, 171.50, 0, "F")        # GRID1 = C101 pad 2 (321.5, 178.5); under C101, clear of R103's pads
-P["R105"] = (371.00, 185.20, 0, "F")        # GRID2 = C102 pad 2 (376.5, 178.5); rear edge strip (0.58 mm pad to edge)
+P["R105"] = (371.00, 185.20, 180, "F")      # GRID2 = C102 pad 2 (376.5, 178.5); rear edge strip (0.58 mm pad to edge);
+#   turned 180 (finishing pass): BIAS2 pad east, so west_copper.py's BIAS2 reaches it without crossing GRID2
 P["R109"] = (448.00, 185.20, 0, "F")        # GRID3 = C103 pad 2 (444.6, 178.5); rear edge strip
 P["R113"] = (460.00, 185.20, 0, "F")        # GRID4 = C104 pad 2 (467.1, 166.5); rear edge strip
 
