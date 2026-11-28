@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rev C routing chain: structure (build.sh) -> ground vias -> KiCadRoutingTools steps by net group, each locked
-# -> pours -> ground stubs -> refill -> unlock. Work files build/revc/NN_step.kicad_pcb; result in rev_c/kicad.
+# -> pours -> ground stubs -> refill -> unlock -> silk (silk.py) -> fab fixes (fab_fixes.py, no fiducials). Work files build/revc/NN_step.kicad_pcb; result in rev_c/kicad.
 #   rev_c/tools/layout/route_chain.sh [LAST_STEP]
 set -euo pipefail
 R="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -47,6 +47,10 @@ step grounds grounds --power-nets 'GND' 'GNDD' '*M80' --power-nets-widths 0.4 0.
 N=$((N + 1)); P="$W/$(printf %02d "$N")_refill.kicad_pcb"
 kpy "$SK/fill_zones.py" "$CUR" "$P" | tail -1; CUR="$P"; proj "$CUR"
 kpy "$SK/lock_tracks.py" "$CUR" unlock | tail -1
+N=$((N + 1)); P="$W/$(printf %02d "$N")_silk.kicad_pcb"
+"$KIPY" "$L/silk.py" "$CUR" "$P" 2>&1 | grep -v "memory leak" | tail -2; CUR="$P"; proj "$CUR"
+N=$((N + 1)); P="$W/$(printf %02d "$N")_fab.kicad_pcb"
+kpy "$SK/fab_fixes.py" "$CUR" "$P" --no-fiducials 2>&1 | tail -3; CUR="$P"; proj "$CUR"
 cp "$CUR" "$OUT"
 python3 - "$OUT" <<'PY'
 import sys

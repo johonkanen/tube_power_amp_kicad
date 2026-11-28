@@ -181,8 +181,32 @@ These used to be hardware on rev B:
    - **User decisions 2026-11-28:**
      - BIAS80 clearance 0.25 mm under solder mask (IPC-2221 B4, as rev B): confirmed.
      - The GNDD connector pins (J201 tab, J501 / J502) connect solid to the GNDD pour, with no thermal relief: confirmed.
+   **Finishing pass (2026-11-28, before fab):**
+   - **West gate scripted** (`west_copper.py`, in `build.sh`): BIAS1 / BIAS2, K1 / KELV1, K2 / KELV2 and the cathode copper round V1's and V2's shunts.
+     - Five vias on one 45-degree line in the F strip west of DRV_A (x 378-381).
+     - B lanes behind the op amps into ADC1's filters, in pad order.
+     - Parallel F rays (0.5 mm pitch) through the corridor between D105 and V2's pin 3.
+     - A B hop under DRV_A's F column for BIAS1 / K1 / KELV1.
+     - Each tube's pins 1 and 8 are tied on B inside the pin circle.
+     - No router track is left on these nets. Their vias went from 31 to 19.
+     - The KRT `west` / `kelv` steps are gone.
+   - **R105 and R109 turned 180 degrees** (BIAS pad east), so BIAS2 / BIAS3 reach them without crossing GRID2 / GRID3.
+   - **Heater pours clear of signals:**
+     - `heater_copper.py` fences In2 over the HTR1 pour (router-only: no track, no via).
+     - GRID1 and BIAS3 / BIAS4 are drawn on F, with an In2 hop under DRV_B in front of the pours.
+     - `heater_audit.py`: In1 + In2 narrowest 13.1 mm in the 3.2 A sections (was 9.0, with In2 3.8). HTR2 on B: 4.7 mm at C102's pad. Each heater pour is one island.
+   - **Silk** (`silk.py`, chain step after the refill):
+     - Footprint silk lines are cut where they touch pads.
+     - The tab pin numbers are moved off the edge.
+     - Tab legend (V_ANODE, GND_PWR, V_SCREEN, HTR1 / HTR2, OT_A / OT_CT / OT_B, -80V / BIAS_RTN) and HIGH VOLTAGE (F once, B twice) added.
+     - Every reference is placed on its part's own side, clear of pads, silk, the edge and the neighbours' courtyards.
+     - 16 small parts have their reference on Fab only: C204 C209 C213 C217 C221 C302 R202 R207 R212 R217 R301 R302 R313 U204 U205 U303.
+   - **Fab fixes** (`fab_fixes.py`, last chain step, `--no-fiducials`): JLC standard vias 0.6 / 0.3; every via already complies. No dangling copper. No fiducials: the finest pitch is 0.5 mm (ADS1115).
+   - **Result, two consecutive chain runs:**
+     - DRC 0 errors and 0 warnings, apart from 10 lib_footprint_issues (the check copy's library table).
+     - 0 unconnected, parity 0.
+     - 81 signal vias (was 94).
    - **Open:**
-     - The router-drawn west-gate runs (BIAS1 / BIAS2, K1 / K2, KELV1) are legal but wiggly; they could be scripted.
-     - GRID tracks cross the In2 HTR1 pour at the rear: it stays one island, but the path is thinner there. Order 1 oz inner copper.
-     - In1 GND is in 9 islands: the front band is the main one; the islands between the sockets join through the F / B pours; the one east of V4 is J101's GND_PWR star tab area.
+     - In1 GND is in 9 islands. The front band is the main one. The islands between the sockets join through the F / B pours. The one east of V4 is J101's GND_PWR star tab area.
+     - Order 1 oz inner copper (heater, as before).
 4. **DRC, renders, STATUS.**
