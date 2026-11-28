@@ -91,7 +91,7 @@ These used to be hardware on rev B:
 
 | # | Requirement |
 |---|---|
-| F1 | **Over-current** per tube from ADC1 / ADC2. At 860 SPS the four channels are read at least every 10 ms. Trip by having the PSU cut the main voltage |
+| F1 | **Over-current** per tube from ADC1 / ADC2. At 860 SPS the four channels are read at least every 10 ms. Trip through the FPGA's HV cut-off path: HV_ENABLE to the HV supplies on W17 and/or the PSU. The path is the control board / PSU / HV supplies owners' choice; the power amp needs HV off within a few seconds |
 | F2 | **Rail monitoring** from ADC3: -80 V (D6), +15 V, +5 V, and VREF2V5 against the ADC's internal reference |
 | F3 | **Stale-data rule:** an I2C error, an ADC that doesn't respond, or a reading that doesn't update counts as a fault |
 | F4 | **Bias sequence:** DAC at zero (cold) until -80 V and +15 V are good. HV only after warm-up. The firmware clamps the DAC codes for each tube type. **Preferred, not required:** -80 V up no later than +15 V. Otherwise BIASn goes up to +14 V for a few ms at power-up (rev_c/sim/opamp/results.md item 4). That is harmless with no HV, and the board has no parts for it (sim P2 not fitted) |
