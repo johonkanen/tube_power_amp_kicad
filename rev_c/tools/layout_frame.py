@@ -56,7 +56,7 @@ CONNECTORS = {
                  pin1=(495.59, 133.435), long_axis="-x", odd_row="front (y 133.435), even row y 134.705",
                  body=(469.66, 128.12, 496.10, 139.02)),
     "J502": dict(cable="W15-b", mate="control board J5", fp="PinHeader_2x05_P1.27mm_Vertical",   # 1.27 mm, 2026-11-29; rev C position
-                 pin1=(511.935, 143.64), long_axis="-y", odd_row="east (x 511.935), even row x 513.205",
+                 pin1=(511.935, 143.64), long_axis="+y", odd_row="west (x 511.935), even row x 513.205",
                  body=(496.74, 135.52, 518.10, 146.42)),
     # Blade tabs: 2 legs on 5.00 mm, 1.4 mm drill (interfaces.md 4.1); env = insulated receptacle envelope.
     "J101": dict(cable="W04-b", mate="HV supplies J201", tabs={1: ("V_ANODE", 514.50, 161.00), 2: ("GND_PWR", 514.50, 170.50)},
