@@ -10,11 +10,11 @@ SMD,"D107,D108,D109,D110",4,S3M (3 A),D_SMC,S3M-E3/57T (Vishay),
 SMD,D201,1,S1G (reverse clamp),D_SMA,S1G (1N4004 class),
 SMD,"R101,R105,R109,R113",4,91k,R_2512_6332Metric,"91k 1 % 2512 HV thick film, 3000 V working: Stackpole HVCB2512FKD91K0 (code from the catalogue scheme: confirm the listing)",grid leak; -240 V blocking transient across it (layout 2026-11-24: SMD on the B side)
 SMD,"R102,R106,R110,R114",4,5.6k,R_1206_3216Metric,5.6k 1 % 1206 (200 V),"grid stopper inside the socket's pin circle, at pin 5 (layout)"
-SMD,"R104,R108,R112,R116",4,1R 1W,R_2512_6332Metric,1R 1 W 1 % 50 ppm/K metal strip (2512),
+SMD,"R104,R108,R112,R116",4,1R 1W,R_2512_6332Metric,"1R 1 % 2512 2 W, +-100 ppm/K: Bourns CRM2512-FX-1R00ELF; alt. Stackpole CSRN2512FK1R00","cathode shunt: a few mW in normal use, the 2 W rating rides out a tube fault until HV_ENABLE drops; 100 ppm/K x 40 K = 0.4 %, within the FPGA's bias calibration"
 SMD,"R202,R207,R212,R217,R315,R318,R319",7,10k,R_0603_1608Metric,10k 1 % 0603,
 SMD,"R203,R208,R213,R218",4,115k,R_0603_1608Metric,115k 1 % 0603,
-SMD,"R204,R209,R214,R219",4,10k 0.1%,R_1206_3216Metric,10k 0.1 % 25 ppm/K thin film 1206,
-SMD,"R205,R210,R215,R220",4,280k 0.1%,R_1206_3216Metric,280k 0.1 % 25 ppm/K thin film 1206,
+SMD,"R204,R209,R214,R219",4,10k 0.1%,R_1206_3216Metric,10k 0.1 % 25 ppm/K thin film 1206: Panasonic ERA-8AEB103V,Rg / Rf of the OPA462 gain (29): same series for the ratio; 280k sees up to 72 V (ERA-8A: 150 V)
+SMD,"R205,R210,R215,R220",4,280k 0.1%,R_1206_3216Metric,280k 0.1 % 25 ppm/K thin film 1206: Panasonic ERA-8AEB2803V,Rg / Rf of the OPA462 gain (29): same series for the ratio; 280k sees up to 72 V (ERA-8A: 150 V)
 SMD,"R206,R211,R216,R221,R306,R307,R308,R309,R310,R311,R312,R313",12,1k,R_0603_1608Metric,1k 1 % 0603,
 SMD,"R301,R302",2,100R,R_0603_1608Metric,100R 1 % 0603,
 SMD,"R303,R304",2,4.7k,R_0603_1608Metric,4.7k 1 % 0603,
