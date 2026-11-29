@@ -57,4 +57,5 @@ import sys
 p = sys.argv[1]; t = open(p).read()
 open(p, "w").write(t.replace('(paper "A4")', '(paper "A3")', 1))
 PY
+python3 "$R/rev_c/tools/fab/stackup.py" "$OUT"
 echo "wrote $OUT"

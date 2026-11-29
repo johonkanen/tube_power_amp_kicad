@@ -11,6 +11,7 @@ decisions and the interface changes are in [PLAN.md](PLAN.md). Rev A (repo root)
 - Schematic: 124 parts, ERC 0/0.
 - Op amp simulation: all items pass; Cf removed.
 - **Board routed and finished for fab.** `rev_c/tools/layout/route_chain.sh` regenerates the board. The steps are build.sh, the ground vias, the KRT steps, pours, the refill, silk and fab fixes.
+- **Fab outputs.** `rev_c/tools/fab/make_fab.sh` writes `rev_c/fab/`: Gerbers, drill, job file with the stack-up, CPL, BOM, assembly PDFs and a zip. It runs only after a gate passes: ERC, DRC 0 errors, 0 unconnected, parity 0. The stack-up is 1.6 mm, 1 oz on all four layers, 0.21 / 1.02 / 0.21 mm (`tools/fab/stackup.py`). Order notes: [fab/README.md](fab/README.md).
 - **Last result, two consecutive runs:**
   - DRC 0 errors.
   - 0 warnings, apart from lib_footprint_issues from the check copy's library table.
