@@ -357,8 +357,10 @@ SYMFP = {   # symbol -> (footprint, candidate part, note)
     "PC817": ("Package_DIP:SMDIP-4_W7.62mm", "PC817X1NIP1B (Sharp, SMD gull wing)", "7.62 mm row spacing keeps the heater-side isolation"),
     "MCP23S17x-x-SS": ("Package_SO:SSOP-28_5.3x10.2mm_P0.65mm", "MCP23S17-E/SS (Microchip)", ""),
     "D_Bridge_+AA-": ("Package_TO_SOT_SMD:TO-269AA", "MB1S (onsemi)", ""),
-    "Conn_02x07_Odd_Even": ("Connector_IDC:IDC-Header_2x07_P2.54mm_Vertical", "61201421621 (Wurth)", "shrouded, keyed"),
-    "Conn_02x05_Odd_Even": ("Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical", "61201021621 (Wurth)", "shrouded, keyed"),
+    # 1.27 mm ribbons (user, 2026-11-25; interfaces.md 14): the same provisional pad pattern as the control board's J4 / J5
+    # (KiCad has no 1.27 mm IDC footprint); the keyed shrouded part is the one the control board picks.
+    "Conn_02x07_Odd_Even": ("Connector_PinHeader_1.27mm:PinHeader_2x07_P1.27mm_Vertical", "1.27 mm box header 2x7, as control board J4 (part to pick there)", "shrouded, keyed; 1.27 mm pitch, 0.635 mm ribbon"),
+    "Conn_02x05_Odd_Even": ("Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical", "1.27 mm box header 2x5, as control board J5 (part to pick there)", "shrouded, keyed; 1.27 mm pitch, 0.635 mm ribbon"),
 }
 TAB48 = "2x PCB blade tab 4.8 mm (0.187 in), 2 legs on 5.00 mm, 1.4 mm holes (interfaces.md 4.1): Wurth 7471212 (15 A)"
 CONN = {"J101": (LOC + "BladeTab_4.8mm_x2_P10.20mm_Inline", TAB48, "fully insulated receptacles; in line on 10.2 mm"),

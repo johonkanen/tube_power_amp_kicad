@@ -171,8 +171,10 @@ P["J103"] = (383.00, 166.50, 180, "F")      # heaters, 6.3 mm tabs on 11.5 mm (g
 P["J101"] = (514.50, 171.50, 90, "F")       # V_ANODE / GND_PWR (star)
 P["J102"] = (514.50, 161.30, 90, "F")       # V_SCREEN
 P["J201"] = (482.50, 143.20, 270, "F")      # -80 V / BIAS_RTN, blades along y
-P["J501"] = (499.40, 132.80, 90, "F")       # W14, translation of control board J4
-P["J502"] = (511.30, 141.10, 180, "F")      # W15, turned 90 deg, one 45 deg fold
+# 1.27 mm headers (2026-11-29): centres and orientation as the 2.54 mm ones had, so pin 1 moved (J501 pin 1 x = control
+# board J4 pin 1 x 495.59).
+P["J501"] = (495.59, 133.435, 90, "F")      # W14, translation of control board J4
+P["J502"] = (511.935, 143.64, 180, "F")     # W15, turned 90 deg, one 45 deg fold
 
 # open-load clamps: one row behind the J104 tabs
 P["D101"] = (310.16, 145.50, 0, "F")        # RGP02 OT_A -> GND

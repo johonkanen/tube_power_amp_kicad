@@ -79,6 +79,7 @@ As rev B sheet 01: tubes, grid parts, shunts, clamps, tabs, J105.
   | AIN3 | +5 V | 10k / 10k |
 
 - **Ribbons:**
+  - Both headers are 1.27 mm pitch (user, 2026-11-29; the ribbon decision of 2026-11-25), on the control board's provisional pin-header pad pattern.
   - J501 (W14): only +5 V, +15 V and GNDD are used. -15 V, SPI, MUTE_ALL_N and RESET_N are not connected; nothing on rev C uses them.
   - J502 (W15): GNDD, SCL, SDA, spares on pins 6-9. 4.7k I2C pull-ups to +5 V; 100 Ω in series on SDA / SCL where they leave the GNDD island.
 - **Other parts:** soft tie 10 Ω ‖ 100 nF, bulk 10 µF on +15 V and +5 V, and power flags.

@@ -59,8 +59,8 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "J104","W11-a OT_A / OT_B / OT_CT (4.8 mm tabs)","BladeTab_4.8mm_x3_OT",308.300000,-111.000000,180.000000,top
 "J105","W24-b DRIVE (Mini-Fit Jr 2x3, 600 V; 280-390 V DC on pins 2 / 4)","Molex_Mini-Fit_Jr_5566-06A_2x03_P4.20mm_Vertical",333.500000,-109.000000,180.000000,top
 "J201","W09-b -80V / BIAS_RTN (4.8 mm tabs)","BladeTab_4.8mm_x2_P9.50mm",137.500000,-106.800000,-90.000000,top
-"J501","W14-b CONTROL (template 2x7)","IDC-Header_2x07_P2.54mm_Vertical",120.600000,-117.199999,90.000000,top
-"J502","W15-b BIAS (2x5)","IDC-Header_2x05_P2.54mm_Vertical",108.699999,-108.900000,180.000000,top
+"J501","W14-b CONTROL (template 2x7)","PinHeader_2x07_P1.27mm_Vertical",124.410000,-116.565000,90.000000,top
+"J502","W15-b BIAS (2x5)","PinHeader_2x05_P1.27mm_Vertical",108.065000,-106.360000,180.000000,top
 "R101","91k","R_2512_6332Metric",293.000000,-78.500000,0.000000,top
 "R102","5.6k","R_1206_3216Metric",320.500000,-74.920000,135.000000,top
 "R104","1R 1W","R_2512_6332Metric",328.000000,-94.000000,90.000000,top

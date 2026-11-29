@@ -1,10 +1,10 @@
-# Power amp rev C: schematic (first pass, 2026-11-25)
+# Power amp rev C
 
 The minimal redesign of the power amp board after rev B grew too complicated. The plan, the user
 decisions and the interface changes are in [PLAN.md](PLAN.md). Rev A (repo root) and rev B
 (`rev_b/`) are frozen.
 
-## Where we left off (2026-11-28)
+## Where we left off (2026-11-29)
 
 **Done:**
 - Plan.
@@ -12,17 +12,21 @@ decisions and the interface changes are in [PLAN.md](PLAN.md). Rev A (repo root)
 - Op amp simulation: all items pass; Cf removed.
 - **Board routed and finished for fab.** `rev_c/tools/layout/route_chain.sh` regenerates the board. The steps are build.sh, the ground vias, the KRT steps, pours, the refill, silk and fab fixes.
 - **Fab outputs.** `rev_c/tools/fab/make_fab.sh` writes `rev_c/fab/`: Gerbers, drill, job file with the stack-up, CPL, BOM, assembly PDFs and a zip. It runs only after a gate passes: ERC, DRC 0 errors, 0 unconnected, parity 0. The stack-up is 1.6 mm, 1 oz on all four layers, 0.21 / 1.02 / 0.21 mm (`tools/fab/stackup.py`). Order notes: [fab/README.md](fab/README.md).
-- **Last result, two consecutive runs:**
+- **J501 / J502 are 1.27 mm headers (2026-11-29, user).** Every ribbon in the amplifier is 1.27 mm pitch (interfaces.md 14, 2026-11-25) and the control board's J4 / J5 already were; the 2.54 mm IDC headers here could not take the same cable.
+  - Footprints: `PinHeader_2x07_P1.27mm_Vertical` and `PinHeader_2x05_P1.27mm_Vertical`, the same provisional pad pattern as the control board (KiCad has no 1.27 mm box header). The shrouded, keyed part is the one the control board session picks; check its body and key side against the drawing before ordering parts.
+  - Centres and orientation are unchanged, so pin 1 moved: J501 pin 1 at chassis (495.59, 133.435), the same x as the control board's J4 pin 1; J502 pin 1 at (511.935, 143.64).
+  - The whole chain was rerun and the fab outputs regenerated.
+- **Last result (2026-11-29, after the header change):**
   - DRC 0 errors.
   - 0 warnings, apart from lib_footprint_issues from the check copy's library table.
   - 0 unconnected, parity 0.
-  - 81 signal vias; each heater pour one island.
+  - 143 vias in total (97 signal, 46 ground), as many as before the change; each heater pour one island.
 
 Details are in PLAN.md step 3, routing passes 1-5 and the finishing pass.
 
 **Next:**
-1. Fab outputs (Gerbers, drill, BOM / CPL) from this commit; order with 1 oz inner copper.
-2. **Send the interface change list** in PLAN.md to the coordinating session.
+1. Order from `rev_c/fab/` with 1 oz inner copper.
+2. Pick the 1.27 mm box header with the control board session and check its body against J501 / J502.
 
 A KiCad MCP server is registered in the repo-root `.mcp.json` (`tools/kicad_mcp.sh`); approve it when the session starts.
 
@@ -38,7 +42,7 @@ A KiCad MCP server is registered in the repo-root `.mcp.json` (`tools/kicad_mcp.
 |---|---|
 | 01 Output stage | As rev B, except the 100n / 630 V HF caps are dropped. 4 octal sockets V1-V4; per tube 220n / 630 V MKP coupling cap, 91k grid leak to BIASn, 5.6k stopper, 1k 5 W flameproof screen resistor, 1 Ω shunt with an S3M across it, Kelvin net tie, 2 test pads. Open-load clamps: RGP02-20E from GND to each plate, 2x P6KE350CA from each plate to the centre tap. Tabs J101-J104, drive header J105 (Mini-Fit Jr 2x3) |
 | 02 Bias | J201 (-80 V, BIAS_RTN on GNDD), 10R fusible resistor, S1G reverse clamp, 100 µF + 100 nF. ADR4525 2.5 V reference. DAC7578 (TSSOP: resets to zero; ADDR0 = VDD → **0x4A**). Per tube one **OPA462** (180 V, SO-8 PowerPAD, +15 V / -80 V): 10k / 115k + 330n input, Rf / Rg = 280k / 10k 0.1 % to VREF2V5 (no cap across Rf: sim P1), 1k / 1 µF to BIASn. **Vout = 26.7 · Vdac − 70.0 V**: power-on (DAC 0) = −70 V cold, full scale −3.3 V |
-| 03 Sense, ribbons | ADS1115 ×3. **0x48**: V1 and V2; **0x49**: V3 and V4, both differential across the shunt with 1k + 1k and 1 µF. **0x4B**: -80 V (536k / 10k offset divider to VREF2V5), +15 V / 6, VREF2V5 direct, +5 V / 2. J501 (W14-b): +5 V, +15 V, GNDD only. J502 (W15-b): I2C, pins 6-9 not connected. 100 Ω I2C crossings, 4.7k pull-ups, soft tie 10 Ω ‖ 100 nF, bulk caps |
+| 03 Sense, ribbons | ADS1115 ×3. **0x48**: V1 and V2; **0x49**: V3 and V4, both differential across the shunt with 1k + 1k and 1 µF. **0x4B**: -80 V (536k / 10k offset divider to VREF2V5), +15 V / 6, VREF2V5 direct, +5 V / 2. J501 (W14-b, 2x7, 1.27 mm): +5 V, +15 V, GNDD only. J502 (W15-b, 2x5, 1.27 mm): I2C, pins 6-9 not connected. 100 Ω I2C crossings, 4.7k pull-ups, soft tie 10 Ω ‖ 100 nF, bulk caps |
 
 ## Checked against the datasheets
 
@@ -68,7 +72,7 @@ The datasheet PDFs were read for this pass:
 - **OPA462 details still to read:** its output swing (the datasheet's electrical table), and the DDA0008J exposed pad compared with KiCad's `TI_SO-PowerPAD-8`.
 - ~~**Stability**~~: done 2026-11-25. ngspice with TI's OPA462 model, rev_c/sim/opamp/results.md: DC, stability (81° with no Cf), drive coupling, power-up, -80 V loss and dissipation all pass or are informational. Note: the 1 µF / 100 V 0805 keeps about 0.25 µF at 70 V (1 kHz ripple on BIASn 0.29 V peak); consider 1206 at ordering.
 - ~~**Inrush** of the 100 µF through the 10R fusible resistor at plug-in~~: closed 2026-11-25. The board is never hot-plugged (user), so the 100 µF charges as the PSU's -80 V ramps up.
-- **Interface changes:** the list in PLAN.md goes to the coordinating session (tube_amplifier_kicad interfaces.md).
+- ~~**Interface changes**~~: merged into tube_amplifier_kicad interfaces.md as IF-1.4 (2026-11-29).
 
 ## Build
 

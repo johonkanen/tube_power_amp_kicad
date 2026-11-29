@@ -52,11 +52,11 @@ CONNECTORS = {
                  body=(283.30, 138.25, 298.11, 150.25)),
     # W14 / W15 ribbons, shrouded IDC, F side. Preferred: the control board moves J4 and J5 by -8.90 mm in x;
     # J502 then sits one row behind J501 (clear of H3), so neither ribbon passes under the other's socket.
-    "J501": dict(cable="W14-b", mate="control board J4", fp="IDC-Header_2x07_P2.54mm_Vertical",
-                 pin1=(490.50, 132.80), long_axis="-x", odd_row="front (y 132.80), even row y 135.34",
+    "J501": dict(cable="W14-b", mate="control board J4", fp="PinHeader_2x07_P1.27mm_Vertical",   # 1.27 mm, 2026-11-29; rev C position
+                 pin1=(495.59, 133.435), long_axis="-x", odd_row="front (y 133.435), even row y 134.705",
                  body=(469.66, 128.12, 496.10, 139.02)),
-    "J502": dict(cable="W15-b", mate="control board J5", fp="IDC-Header_2x05_P2.54mm_Vertical",
-                 pin1=(512.50, 140.20), long_axis="-x", odd_row="front (y 140.20), even row y 142.74",
+    "J502": dict(cable="W15-b", mate="control board J5", fp="PinHeader_2x05_P1.27mm_Vertical",   # 1.27 mm, 2026-11-29; rev C position
+                 pin1=(511.935, 143.64), long_axis="-y", odd_row="east (x 511.935), even row x 513.205",
                  body=(496.74, 135.52, 518.10, 146.42)),
     # Blade tabs: 2 legs on 5.00 mm, 1.4 mm drill (interfaces.md 4.1); env = insulated receptacle envelope.
     "J101": dict(cable="W04-b", mate="HV supplies J201", tabs={1: ("V_ANODE", 514.50, 161.00), 2: ("GND_PWR", 514.50, 170.50)},
