@@ -24,13 +24,13 @@ N101 N102 N103 N104,4,Kelvin at shunt pad,NetTie:NetTie-2_SMD_Pad0.5mm,,Kelvin t
 R101 R105 R109 R113,4,91k,Resistor_SMD:R_2512_6332Metric,"91k 1 % 2512 HV thick film, 3000 V working: Stackpole HVCB2512FKD91K0 (code from the catalogue scheme: confirm the listing)",grid leak; -240 V blocking transient across it (layout 2026-11-24: SMD on the B side)
 R102 R106 R110 R114,4,5.6k,Resistor_SMD:R_1206_3216Metric,5.6k 1 % 1206 (200 V),"grid stopper inside the socket's pin circle, at pin 5 (layout)"
 R103 R107 R115,3,1k 5W flameproof,Resistor_THT:R_Axial_Power_L25.0mm_W6.4mm_P27.94mm,"Stackpole RSMF5JB1K00 (5 W metal oxide, flame proof, 6.0 x 17.5 mm); alt. TE ROX5SSJ1K0 (6.5 x 17.5 mm)","2026-11-28: SQP500JB (9.5 mm wide) collided with standoff H2 and the scripted copper round R103, so a narrow stocked part instead (user: 'look for stocked resistors'); lying on B, raised 2 mm"
-R104 R108 R112 R116,4,1R 1W,Resistor_SMD:R_2512_6332Metric,1R 1 W 1 % 50 ppm/K metal strip (2512),
+R104 R108 R112 R116,4,1R 1W,Resistor_SMD:R_2512_6332Metric,"1R 1 % 2512 2 W, +-100 ppm/K: Bourns CRM2512-FX-1R00ELF; alt. Stackpole CSRN2512FK1R00","cathode shunt: a few mW in normal use, the 2 W rating rides out a tube fault until HV_ENABLE drops; 100 ppm/K x 40 K = 0.4 %, within the FPGA's bias calibration"
 R111,1,1k 5W flameproof,tube_power_amp_revc:R_Axial_Power_L25.0mm_W9.0mm_P10.16mm_Vertical_Tight,"Stackpole RSMF5JB1K00 (5 W, 6.0 x 17.5 mm), standing",V3's screen resistor stands on F in the V2-V3 gap (no room for a lying one)
 R201,1,10R 1W fusible wirewound,Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal,CRF251-4 / CRF110 10R (Yageo Vitrohm),"fusible wirewound; inrush of C201 (8 A peak, 0.32 J) to confirm"
 R202 R207 R212 R217 R315 R318 R319,7,10k,Resistor_SMD:R_0603_1608Metric,10k 1 % 0603,
 R203 R208 R213 R218,4,115k,Resistor_SMD:R_0603_1608Metric,115k 1 % 0603,
-R204 R209 R214 R219,4,10k 0.1%,Resistor_SMD:R_1206_3216Metric,10k 0.1 % 25 ppm/K thin film 1206,
-R205 R210 R215 R220,4,280k 0.1%,Resistor_SMD:R_1206_3216Metric,280k 0.1 % 25 ppm/K thin film 1206,
+R204 R209 R214 R219,4,10k 0.1%,Resistor_SMD:R_1206_3216Metric,10k 0.1 % 25 ppm/K thin film 1206: Panasonic ERA-8AEB103V,Rg / Rf of the OPA462 gain (29): same series for the ratio; 280k sees up to 72 V (ERA-8A: 150 V)
+R205 R210 R215 R220,4,280k 0.1%,Resistor_SMD:R_1206_3216Metric,280k 0.1 % 25 ppm/K thin film 1206: Panasonic ERA-8AEB2803V,Rg / Rf of the OPA462 gain (29): same series for the ratio; 280k sees up to 72 V (ERA-8A: 150 V)
 R206 R211 R216 R221 R306 R307 R308 R309 R310 R311 R312 R313,12,1k,Resistor_SMD:R_0603_1608Metric,1k 1 % 0603,
 R301 R302,2,100R,Resistor_SMD:R_0603_1608Metric,100R 1 % 0603,
 R303 R304,2,4.7k,Resistor_SMD:R_0603_1608Metric,4.7k 1 % 0603,

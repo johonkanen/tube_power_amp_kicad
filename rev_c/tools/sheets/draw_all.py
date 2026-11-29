@@ -396,7 +396,9 @@ def footprint_for(ref, sym, v):
             return ("Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal", "CRF251-4 / CRF110 10R (Yageo Vitrohm)",
                     "fusible wirewound; inrush of C201 (8 A peak, 0.32 J) to confirm")
         if v.startswith("1R"):
-            return "Resistor_SMD:R_2512_6332Metric", "1R 1 W 1 % 50 ppm/K metal strip (2512)", ""
+            return ("Resistor_SMD:R_2512_6332Metric", "1R 1 % 2512 2 W, +-100 ppm/K: Bourns CRM2512-FX-1R00ELF; alt. Stackpole CSRN2512FK1R00",
+                    "cathode shunt: a few mW in normal use, the 2 W rating rides out a tube fault until HV_ENABLE drops; "
+                    "100 ppm/K x 40 K = 0.4 %, within the FPGA's bias calibration")
         if ref[2:3] == "1" and ref[1] == "1" and len(ref) == 4 and ref[3] in "01" and ref[2] in "1234":
             pass
         if v == "91k":
@@ -407,7 +409,9 @@ def footprint_for(ref, sym, v):
         if v == "330R 0.5W":
             return R1206, "330R 1 % 1206 (about 0.05 W)", "heater sense, heater potential"
         if "0.1%" in v:
-            return R1206, f"{v.split()[0]} 0.1 % 25 ppm/K thin film 1206", ""
+            pn = {"10k": "ERA-8AEB103V", "280k": "ERA-8AEB2803V"}.get(v.split()[0])
+            return (R1206, f"{v.split()[0]} 0.1 % 25 ppm/K thin film 1206" + (f": Panasonic {pn}" if pn else ""),
+                    "Rg / Rf of the OPA462 gain (29): same series for the ratio; 280k sees up to 72 V (ERA-8A: 150 V)" if pn else "")
         if v.startswith(("280k", "536k")):
             return R1206, f"{v.split()[0]} 1206 (200 V)", "up to 80 V across it"
         if v.endswith("M") or v in ("3.3k 1206", "1.3k 0.25W", "330R 0.5W", "1.0k"):
