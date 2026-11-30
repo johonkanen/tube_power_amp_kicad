@@ -53,8 +53,8 @@ J103,tube_power_amp_revc:BladeTab_6.3mm_x2_P11.50mm_Legs5.08mm,W06-b HEATER (6.3
 J104,tube_power_amp_revc:BladeTab_4.8mm_x3_OT,W11-a OT_A / OT_B / OT_CT (4.8 mm tabs)
 J105,Connector_Molex:Molex_Mini-Fit_Jr_5566-06A_2x03_P4.20mm_Vertical,"W24-b DRIVE (Mini-Fit Jr 2x3, 600 V; 280-390 V DC on pins 2 / 4)"
 J201,tube_power_amp_revc:BladeTab_4.8mm_x2_P9.50mm,W09-b -80V / BIAS_RTN (4.8 mm tabs)
-J501,Connector_PinHeader_1.27mm:PinHeader_2x07_P1.27mm_Vertical,W14-b CONTROL (template 2x7)
-J502,Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical,W15-b BIAS (2x5)
+J501,tube_power_amp_revc:PinHeader_2x07_P1.27mm_Vertical_Shrouded,W14-b CONTROL (template 2x7)
+J502,tube_power_amp_revc:PinHeader_2x05_P1.27mm_Vertical_Shrouded,W15-b BIAS (2x5)
 N101,NetTie:NetTie-2_SMD_Pad0.5mm,Kelvin at shunt pad
 N102,NetTie:NetTie-2_SMD_Pad0.5mm,Kelvin at shunt pad
 N103,NetTie:NetTie-2_SMD_Pad0.5mm,Kelvin at shunt pad

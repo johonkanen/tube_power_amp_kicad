@@ -2328,7 +2328,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_1.27mm:PinHeader_2x07_P1.27mm_Vertical"
+		(property "Footprint" "tube_power_amp_revc:PinHeader_2x07_P1.27mm_Vertical_Shrouded"
 			(at 30.48 71.12 0)
 			(effects
 				(font
@@ -3415,7 +3415,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical"
+		(property "Footprint" "tube_power_amp_revc:PinHeader_2x05_P1.27mm_Vertical_Shrouded"
 			(at 30.48 133.35 0)
 			(effects
 				(font

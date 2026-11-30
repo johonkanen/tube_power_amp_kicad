@@ -359,8 +359,8 @@ SYMFP = {   # symbol -> (footprint, candidate part, note)
     "D_Bridge_+AA-": ("Package_TO_SOT_SMD:TO-269AA", "MB1S (onsemi)", ""),
     # 1.27 mm ribbons (user, 2026-11-25; interfaces.md 14): the same provisional pad pattern as the control board's J4 / J5
     # (KiCad has no 1.27 mm IDC footprint); the keyed shrouded part is the one the control board picks.
-    "Conn_02x07_Odd_Even": ("Connector_PinHeader_1.27mm:PinHeader_2x07_P1.27mm_Vertical", "1.27 mm box header 2x7, as control board J4 (part to pick there)", "shrouded, keyed; 1.27 mm pitch, 0.635 mm ribbon"),
-    "Conn_02x05_Odd_Even": ("Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical", "1.27 mm box header 2x5, as control board J5 (part to pick there)", "shrouded, keyed; 1.27 mm pitch, 0.635 mm ribbon"),
+    "Conn_02x07_Odd_Even": (LOC + "PinHeader_2x07_P1.27mm_Vertical_Shrouded", "1.27 mm box header 2x7, shroud 5.0 x 15.19 mm: hanxia JN1.27-2x7P or XFCN BH127V (as control board J4)", "shrouded, keyed; 1.27 mm pitch, 0.635 mm ribbon"),
+    "Conn_02x05_Odd_Even": (LOC + "PinHeader_2x05_P1.27mm_Vertical_Shrouded", "1.27 mm box header 2x5, shroud 5.0 x 12.65 mm: hanxia JN1.27-2x5P or XFCN BH127V (as control board J5)", "shrouded, keyed; 1.27 mm pitch, 0.635 mm ribbon"),
 }
 TAB48 = "2x PCB blade tab 4.8 mm (0.187 in), 2 legs on 5.00 mm, 1.4 mm holes (interfaces.md 4.1): Wurth 7471212 (15 A)"
 CONN = {"J101": (LOC + "BladeTab_4.8mm_x2_P10.20mm_Inline", TAB48, "fully insulated receptacles; in line on 10.2 mm"),
@@ -368,7 +368,7 @@ CONN = {"J101": (LOC + "BladeTab_4.8mm_x2_P10.20mm_Inline", TAB48, "fully insula
         "J103": (LOC + "BladeTab_6.3mm_x2_P11.50mm_Legs5.08mm", "2x PCB blade tab 6.3 mm (0.250 in), 2 legs on 5.08 mm, 1.4 mm holes: Wurth 7471287 (15 A)", "6.4 A; tabs on 11.5 mm; legs on 5.08 mm (no Wurth 6.3 mm tab on 5.00 mm)"),
         "J104": (LOC + "BladeTab_4.8mm_x3_OT", TAB48.replace("2x ", "3x "), "OT_A / OT_CT / OT_B at 0 / 26.4 / 52.8 mm, OT_CT 6.5 mm forward"),
         "J105": ("Connector_Molex:Molex_Mini-Fit_Jr_5566-06A_2x03_P4.20mm_Vertical", "Molex 39-28-1063 (Mini-Fit Jr 5566-06A, 600 V, 8 A; 94V-0 version 39-28-8060)",
-                 "600 V AC/DC; housing 39-01-2060, terminals 39-00-0039; circuit 6 N/C"),
+                 "600 V AC/DC; housing 39-01-2060, terminals 39-00-0039; circuit 6 N/C. Genuine Molex only: 1.40 mm holes per Molex SD-5566; clone headers with 1.1 mm pins want 1.8 mm"),
         "J201": (LOC + "BladeTab_4.8mm_x2_P9.50mm", TAB48, "fully insulated receptacles")}
 
 
