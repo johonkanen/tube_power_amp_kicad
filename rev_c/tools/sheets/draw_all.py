@@ -359,8 +359,8 @@ SYMFP = {   # symbol -> (footprint, candidate part, note)
     "D_Bridge_+AA-": ("Package_TO_SOT_SMD:TO-269AA", "MB1S (onsemi)", ""),
     # 1.27 mm ribbons (user, 2026-11-25; interfaces.md 14): the same provisional pad pattern as the control board's J4 / J5
     # (KiCad has no 1.27 mm IDC footprint); the keyed shrouded part is the one the control board picks.
-    "Conn_02x07_Odd_Even": (LOC + "PinHeader_2x07_P1.27mm_Vertical_Shrouded", "1.27 mm box header 2x7, shroud 5.0 x 15.19 mm: hanxia JN1.27-2x7P or XFCN BH127V (as control board J4)", "shrouded, keyed; 1.27 mm pitch, 0.635 mm ribbon"),
-    "Conn_02x05_Odd_Even": (LOC + "PinHeader_2x05_P1.27mm_Vertical_Shrouded", "1.27 mm box header 2x5, shroud 5.0 x 12.65 mm: hanxia JN1.27-2x5P or XFCN BH127V (as control board J5)", "shrouded, keyed; 1.27 mm pitch, 0.635 mm ribbon"),
+    "Conn_02x07_Odd_Even": (LOC + "PinHeader_2x07_P1.27mm_Vertical_Shrouded", "1.27 mm box header 2x7, shroud 5.0 x 15.19 mm: hanxia JN1.27-2x7P, LCSC C42455940 (as control board J4, user 2026-11-30)", "shrouded, keyed (slot side checked on a sample; same part and pads both ends, 1:1 cable); 1.27 mm pitch, 0.635 mm ribbon"),
+    "Conn_02x05_Odd_Even": (LOC + "PinHeader_2x05_P1.27mm_Vertical_Shrouded", "1.27 mm box header 2x5, shroud 5.0 x 12.65 mm: hanxia JN1.27-2x5P, LCSC C42372547 (as control board J5, user 2026-11-30)", "shrouded, keyed; 1.27 mm pitch, 0.635 mm ribbon"),
 }
 TAB48 = "2x PCB blade tab 4.8 mm (0.187 in), 2 legs on 5.00 mm, 1.4 mm holes (interfaces.md 4.1): Wurth 7471212 (15 A)"
 CONN = {"J101": (LOC + "BladeTab_4.8mm_x2_P10.20mm_Inline", TAB48, "fully insulated receptacles; in line on 10.2 mm"),
